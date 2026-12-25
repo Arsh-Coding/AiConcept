@@ -1,0 +1,26 @@
+{
+  "id": "{{EVENT_ID}}",
+  "object": "event",
+  "type": "invoice.paid",
+  "created": 1894699230,
+  "livemode": false,
+  "pending_webhooks": 1,
+  "data": {
+    "object": {
+      "id": "in_test_123",
+      "object": "invoice",
+      "number": "SAAS-0001",
+      "customer": "cus_test_123",
+      "status": "paid",
+      "currency": "usd",
+      "amount_due": 2900,
+      "amount_paid": 2900,
+      "created": 1894699200,
+      "hosted_invoice_url": "https://invoice.stripe.com/i/acct_test/test_invoice",
+      "parent": {
+        "type": "subscription_details",
+        "subscription_details": { "subscription": "sub_test_123", "metadata": { "orgId": "{{ORG_ID}}" } }
+      }
+    }
+  }
+}

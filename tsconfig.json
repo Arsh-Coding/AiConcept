@@ -1,0 +1,46 @@
+{
+  // Root config for the program: scripts, program tests, lab exercises and answer keys.
+  // Node runs these .ts files directly (type stripping), so tsc only type-checks (noEmit).
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    // The program runs on Node 24: ES2025 built-ins and Node 24 APIs (@types/node 24).
+    "lib": ["es2025"],
+    "types": ["node"],
+
+    // Type safety
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noPropertyAccessFromIndexSignature": true,
+
+    // Rules that keep the code runnable by Node's type stripping
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+
+    // JavaScript files (scripts/doctor.mjs stays plain JS so it runs on old Node versions)
+    "allowJs": true,
+    "checkJs": false,
+
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true
+  },
+  // Lab exercises are checked per lab (each has its own tsconfig.json) by `npm run lab <id>`,
+  // because stubs start with deliberately loose types that the lab's type tests reject.
+  "include": [
+    "scripts/**/*",
+    "tests/**/*",
+    "labs/todo.ts",
+    "labs/answer-keys/**/*",
+    "vitest.config.ts",
+    "eslint.config.js"
+  ],
+  "exclude": ["node_modules", "projects", "**/.scratch/**"]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "{{EVENT_ID}}",
+  "object": "event",
+  "type": "customer.subscription.updated",
+  "created": 1894699260,
+  "livemode": false,
+  "pending_webhooks": 1,
+  "data": {
+    "object": {
+      "id": "sub_test_123",
+      "object": "subscription",
+      "customer": "cus_test_123",
+      "status": "active",
+      "cancel_at_period_end": false,
+      "metadata": { "orgId": "{{ORG_ID}}" },
+      "items": {
+        "object": "list",
+        "data": [
+          {
+            "id": "si_test_123",
+            "object": "subscription_item",
+            "price": { "id": "price_test_pro", "object": "price", "recurring": { "interval": "month" } },
+            "current_period_start": 1894699200,
+            "current_period_end": 1897377600
+          }
+        ]
+      }
+    },
+    "previous_attributes": { "status": "incomplete" }
+  }
+}

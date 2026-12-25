@@ -1,0 +1,19 @@
+{
+  "id": "{{EVENT_ID}}",
+  "object": "event",
+  "type": "customer.subscription.trial_will_end",
+  "created": 1894699200,
+  "livemode": false,
+  "pending_webhooks": 1,
+  "data": {
+    "object": {
+      "id": "sub_test_123",
+      "object": "subscription",
+      "customer": "cus_test_123",
+      "status": "trialing",
+      "trial_end": 1894958400,
+      "cancel_at_period_end": false,
+      "metadata": { "orgId": "{{ORG_ID}}" }
+    }
+  }
+}

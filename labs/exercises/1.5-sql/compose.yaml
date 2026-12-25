@@ -1,0 +1,18 @@
+# A PostgreSQL with the lab 1.5 dataset loaded, for exploring with psql:
+#   docker compose -f labs/exercises/1.5-sql/compose.yaml up -d
+#   docker compose -f labs/exercises/1.5-sql/compose.yaml exec db psql -U lab
+# Port 5433 avoids clashing with the SaaS project's database on 5432.
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: lab
+      POSTGRES_DB: lab
+      TZ: UTC
+      PGTZ: UTC
+    ports:
+      - '5433:5432'
+    volumes:
+      - ./dataset/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./dataset/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro

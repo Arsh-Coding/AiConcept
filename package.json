@@ -1,0 +1,57 @@
+{
+  "name": "backend-ai-program",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Checkpoint-based backend, cloud and AI engineering program: lessons, labs, progress tracking and portfolio projects.",
+  "type": "module",
+  "engines": {
+    "node": ">=24.12.0"
+  },
+  "imports": {
+    "#impl/*": {
+      "answer-key": "./labs/answer-keys/*",
+      "default": "./labs/exercises/*"
+    }
+  },
+  "scripts": {
+    "doctor": "node scripts/doctor.mjs",
+    "check": "vitest run --project program",
+    "lab": "node scripts/lab.ts",
+    "verify": "node scripts/verify.ts",
+    "acceptance": "node scripts/acceptance.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/context-async-hooks": "^3.2.0",
+    "@opentelemetry/core": "^3.2.0",
+    "@opentelemetry/sdk-trace": "^3.2.0",
+    "@socket.io/redis-adapter": "^8.3.0",
+    "@socket.io/redis-streams-adapter": "^0.3.1",
+    "@testcontainers/postgresql": "^12.2.3",
+    "@testcontainers/rabbitmq": "^12.2.3",
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "@typescript/native": "npm:typescript@^7.1.2",
+    "amqplib": "^2.4.5",
+    "eslint": "^10.17.0",
+    "fast-check": "^5.0.1",
+    "globals": "^17.15.0",
+    "ioredis": "^6.2.0",
+    "pg": "^8.23.1",
+    "prettier": "^3.10.3",
+    "socket.io": "^4.8.4",
+    "socket.io-client": "^4.8.4",
+    "testcontainers": "^12.2.3",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  }
+}

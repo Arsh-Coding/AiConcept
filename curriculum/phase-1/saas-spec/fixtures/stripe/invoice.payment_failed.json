@@ -1,0 +1,28 @@
+{
+  "id": "{{EVENT_ID}}",
+  "object": "event",
+  "type": "invoice.payment_failed",
+  "created": 1897377630,
+  "livemode": false,
+  "pending_webhooks": 1,
+  "data": {
+    "object": {
+      "id": "in_test_456",
+      "object": "invoice",
+      "number": "SAAS-0002",
+      "customer": "cus_test_123",
+      "status": "open",
+      "currency": "usd",
+      "amount_due": 2900,
+      "amount_paid": 0,
+      "attempt_count": 1,
+      "next_payment_attempt": 1897636800,
+      "created": 1897377600,
+      "hosted_invoice_url": "https://invoice.stripe.com/i/acct_test/test_invoice_2",
+      "parent": {
+        "type": "subscription_details",
+        "subscription_details": { "subscription": "sub_test_123", "metadata": { "orgId": "{{ORG_ID}}" } }
+      }
+    }
+  }
+}

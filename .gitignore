@@ -1,0 +1,7 @@
+# This folder is not a Git repo by default. If you version it, keep each project as its own repo.
+node_modules/
+projects/
+.scratch/
+*.cpuprofile
+*.heapsnapshot
+.env

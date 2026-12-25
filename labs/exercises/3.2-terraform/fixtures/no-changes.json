@@ -1,0 +1,878 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.17.3",
+  "variables": {
+    "deletion_protection": {
+      "value": true
+    }
+  },
+  "planned_values": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "aws_elasticache_parameter_group.valkey",
+          "mode": "managed",
+          "type": "aws_elasticache_parameter_group",
+          "name": "valkey",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "schema_version": 0,
+          "values": {
+            "arn": "arn:aws:elasticache:eu-west-1:111122223333:parametergroup:saas-valkey8",
+            "family": "valkey8",
+            "id": "saas-valkey8",
+            "name": "saas-valkey8",
+            "parameter": [
+              {
+                "name": "maxmemory-policy",
+                "value": "noeviction"
+              }
+            ],
+            "region": "eu-west-1",
+            "tags": {
+              "Owner": "platform"
+            },
+            "tags_all": {
+              "Environment": "production",
+              "ManagedBy": "terraform",
+              "Project": "saas",
+              "Owner": "platform"
+            }
+          },
+          "sensitive_values": {
+            "parameter": [{}],
+            "tags": {},
+            "tags_all": {}
+          }
+        },
+        {
+          "address": "aws_s3_bucket.backups",
+          "mode": "managed",
+          "type": "aws_s3_bucket",
+          "name": "backups",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "schema_version": 0,
+          "values": {
+            "bucket": "saas-backups-111122223333",
+            "force_destroy": false,
+            "object_lock_enabled": false,
+            "region": "eu-west-1",
+            "tags": {
+              "Owner": "platform"
+            },
+            "tags_all": {
+              "Environment": "production",
+              "ManagedBy": "terraform",
+              "Project": "saas",
+              "Owner": "platform"
+            },
+            "arn": "arn:aws:s3:::saas-backups-111122223333",
+            "id": "saas-backups-111122223333"
+          },
+          "sensitive_values": {
+            "tags": {},
+            "tags_all": {}
+          }
+        },
+        {
+          "address": "aws_s3_bucket_public_access_block.backups",
+          "mode": "managed",
+          "type": "aws_s3_bucket_public_access_block",
+          "name": "backups",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "schema_version": 0,
+          "values": {
+            "block_public_acls": true,
+            "block_public_policy": true,
+            "ignore_public_acls": true,
+            "region": "eu-west-1",
+            "restrict_public_buckets": true,
+            "bucket": "saas-backups-111122223333",
+            "id": "saas-backups-111122223333"
+          },
+          "sensitive_values": {}
+        },
+        {
+          "address": "aws_subnet.private[0]",
+          "mode": "managed",
+          "type": "aws_subnet",
+          "name": "private",
+          "index": 0,
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "schema_version": 0,
+          "values": {
+            "arn": "arn:aws:ec2:eu-west-1:111122223333:subnet/subnet-0b1c2d3e4f5a60718",
+            "availability_zone": "eu-west-1a",
+            "cidr_block": "10.0.0.0/22",
+            "id": "subnet-0b1c2d3e4f5a60718",
+            "map_public_ip_on_launch": false,
+            "region": "eu-west-1",
+            "tags": {
+              "Name": "saas-private-eu-west-1a",
+              "Owner": "platform",
+              "Tier": "private"
+            },
+            "tags_all": {
+              "Environment": "production",
+              "ManagedBy": "terraform",
+              "Project": "saas",
+              "Name": "saas-private-eu-west-1a",
+              "Owner": "platform",
+              "Tier": "private"
+            },
+            "vpc_id": "vpc-0f1e2d3c4b5a69788"
+          },
+          "sensitive_values": {
+            "tags": {},
+            "tags_all": {}
+          }
+        },
+        {
+          "address": "aws_subnet.private[1]",
+          "mode": "managed",
+          "type": "aws_subnet",
+          "name": "private",
+          "index": 1,
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "schema_version": 0,
+          "values": {
+            "arn": "arn:aws:ec2:eu-west-1:111122223333:subnet/subnet-0c1d2e3f4a5b60719",
+            "availability_zone": "eu-west-1b",
+            "cidr_block": "10.0.4.0/22",
+            "id": "subnet-0c1d2e3f4a5b60719",
+            "map_public_ip_on_launch": false,
+            "region": "eu-west-1",
+            "tags": {
+              "Name": "saas-private-eu-west-1b",
+              "Owner": "platform",
+              "Tier": "private"
+            },
+            "tags_all": {
+              "Environment": "production",
+              "ManagedBy": "terraform",
+              "Project": "saas",
+              "Name": "saas-private-eu-west-1b",
+              "Owner": "platform",
+              "Tier": "private"
+            },
+            "vpc_id": "vpc-0f1e2d3c4b5a69788"
+          },
+          "sensitive_values": {
+            "tags": {},
+            "tags_all": {}
+          }
+        },
+        {
+          "address": "aws_vpc.main",
+          "mode": "managed",
+          "type": "aws_vpc",
+          "name": "main",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "schema_version": 0,
+          "values": {
+            "arn": "arn:aws:ec2:eu-west-1:111122223333:vpc/vpc-0f1e2d3c4b5a69788",
+            "cidr_block": "10.0.0.0/16",
+            "enable_dns_hostnames": true,
+            "enable_dns_support": true,
+            "id": "vpc-0f1e2d3c4b5a69788",
+            "region": "eu-west-1",
+            "tags": {
+              "Name": "saas-production",
+              "Owner": "platform"
+            },
+            "tags_all": {
+              "Environment": "production",
+              "ManagedBy": "terraform",
+              "Project": "saas",
+              "Name": "saas-production",
+              "Owner": "platform"
+            }
+          },
+          "sensitive_values": {
+            "tags": {},
+            "tags_all": {}
+          }
+        }
+      ],
+      "child_modules": [
+        {
+          "address": "module.storage",
+          "resources": []
+        }
+      ]
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "aws_elasticache_parameter_group.valkey",
+      "mode": "managed",
+      "type": "aws_elasticache_parameter_group",
+      "name": "valkey",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": ["no-op"],
+        "before": {
+          "arn": "arn:aws:elasticache:eu-west-1:111122223333:parametergroup:saas-valkey8",
+          "family": "valkey8",
+          "id": "saas-valkey8",
+          "name": "saas-valkey8",
+          "parameter": [
+            {
+              "name": "maxmemory-policy",
+              "value": "noeviction"
+            }
+          ],
+          "region": "eu-west-1",
+          "tags": {
+            "Owner": "platform"
+          },
+          "tags_all": {
+            "Environment": "production",
+            "ManagedBy": "terraform",
+            "Project": "saas",
+            "Owner": "platform"
+          }
+        },
+        "after": {
+          "arn": "arn:aws:elasticache:eu-west-1:111122223333:parametergroup:saas-valkey8",
+          "family": "valkey8",
+          "id": "saas-valkey8",
+          "name": "saas-valkey8",
+          "parameter": [
+            {
+              "name": "maxmemory-policy",
+              "value": "noeviction"
+            }
+          ],
+          "region": "eu-west-1",
+          "tags": {
+            "Owner": "platform"
+          },
+          "tags_all": {
+            "Environment": "production",
+            "ManagedBy": "terraform",
+            "Project": "saas",
+            "Owner": "platform"
+          }
+        },
+        "after_unknown": {
+          "parameter": [{}],
+          "tags": {},
+          "tags_all": {}
+        },
+        "before_sensitive": {
+          "parameter": [{}],
+          "tags": {},
+          "tags_all": {}
+        },
+        "after_sensitive": {
+          "parameter": [{}],
+          "tags": {},
+          "tags_all": {}
+        }
+      }
+    },
+    {
+      "address": "aws_s3_bucket.backups",
+      "mode": "managed",
+      "type": "aws_s3_bucket",
+      "name": "backups",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": ["no-op"],
+        "before": {
+          "bucket": "saas-backups-111122223333",
+          "force_destroy": false,
+          "object_lock_enabled": false,
+          "region": "eu-west-1",
+          "tags": {
+            "Owner": "platform"
+          },
+          "tags_all": {
+            "Environment": "production",
+            "ManagedBy": "terraform",
+            "Project": "saas",
+            "Owner": "platform"
+          },
+          "arn": "arn:aws:s3:::saas-backups-111122223333",
+          "id": "saas-backups-111122223333"
+        },
+        "after": {
+          "bucket": "saas-backups-111122223333",
+          "force_destroy": false,
+          "object_lock_enabled": false,
+          "region": "eu-west-1",
+          "tags": {
+            "Owner": "platform"
+          },
+          "tags_all": {
+            "Environment": "production",
+            "ManagedBy": "terraform",
+            "Project": "saas",
+            "Owner": "platform"
+          },
+          "arn": "arn:aws:s3:::saas-backups-111122223333",
+          "id": "saas-backups-111122223333"
+        },
+        "after_unknown": {
+          "tags": {},
+          "tags_all": {}
+        },
+        "before_sensitive": {
+          "tags": {},
+          "tags_all": {}
+        },
+        "after_sensitive": {
+          "tags": {},
+          "tags_all": {}
+        }
+      }
+    },
+    {
+      "address": "aws_s3_bucket_public_access_block.backups",
+      "mode": "managed",
+      "type": "aws_s3_bucket_public_access_block",
+      "name": "backups",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": ["no-op"],
+        "before": {
+          "block_public_acls": true,
+          "block_public_policy": true,
+          "ignore_public_acls": true,
+          "region": "eu-west-1",
+          "restrict_public_buckets": true,
+          "bucket": "saas-backups-111122223333",
+          "id": "saas-backups-111122223333"
+        },
+        "after": {
+          "block_public_acls": true,
+          "block_public_policy": true,
+          "ignore_public_acls": true,
+          "region": "eu-west-1",
+          "restrict_public_buckets": true,
+          "bucket": "saas-backups-111122223333",
+          "id": "saas-backups-111122223333"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "aws_subnet.private[0]",
+      "mode": "managed",
+      "type": "aws_subnet",
+      "name": "private",
+      "index": 0,
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": ["no-op"],
+        "before": {
+          "arn": "arn:aws:ec2:eu-west-1:111122223333:subnet/subnet-0b1c2d3e4f5a60718",
+          "availability_zone": "eu-west-1a",
+          "cidr_block": "10.0.0.0/22",
+          "id": "subnet-0b1c2d3e4f5a60718",
+          "map_public_ip_on_launch": false,
+          "region": "eu-west-1",
+          "tags": {
+            "Name": "saas-private-eu-west-1a",
+            "Owner": "platform",
+            "Tier": "private"
+          },
+          "tags_all": {
+            "Environment": "production",
+            "ManagedBy": "terraform",
+            "Project": "saas",
+            "Name": "saas-private-eu-west-1a",
+            "Owner": "platform",
+            "Tier": "private"
+          },
+          "vpc_id": "vpc-0f1e2d3c4b5a69788"
+        },
+        "after": {
+          "arn": "arn:aws:ec2:eu-west-1:111122223333:subnet/subnet-0b1c2d3e4f5a60718",
+          "availability_zone": "eu-west-1a",
+          "cidr_block": "10.0.0.0/22",
+          "id": "subnet-0b1c2d3e4f5a60718",
+          "map_public_ip_on_launch": false,
+          "region": "eu-west-1",
+          "tags": {
+            "Name": "saas-private-eu-west-1a",
+            "Owner": "platform",
+            "Tier": "private"
+          },
+          "tags_all": {
+            "Environment": "production",
+            "ManagedBy": "terraform",
+            "Project": "saas",
+            "Name": "saas-private-eu-west-1a",
+            "Owner": "platform",
+            "Tier": "private"
+          },
+          "vpc_id": "vpc-0f1e2d3c4b5a69788"
+        },
+        "after_unknown": {
+          "tags": {},
+          "tags_all": {}
+        },
+        "before_sensitive": {
+          "tags": {},
+          "tags_all": {}
+        },
+        "after_sensitive": {
+          "tags": {},
+          "tags_all": {}
+        }
+      }
+    },
+    {
+      "address": "aws_subnet.private[1]",
+      "mode": "managed",
+      "type": "aws_subnet",
+      "name": "private",
+      "index": 1,
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": ["no-op"],
+        "before": {
+          "arn": "arn:aws:ec2:eu-west-1:111122223333:subnet/subnet-0c1d2e3f4a5b60719",
+          "availability_zone": "eu-west-1b",
+          "cidr_block": "10.0.4.0/22",
+          "id": "subnet-0c1d2e3f4a5b60719",
+          "map_public_ip_on_launch": false,
+          "region": "eu-west-1",
+          "tags": {
+            "Name": "saas-private-eu-west-1b",
+            "Owner": "platform",
+            "Tier": "private"
+          },
+          "tags_all": {
+            "Environment": "production",
+            "ManagedBy": "terraform",
+            "Project": "saas",
+            "Name": "saas-private-eu-west-1b",
+            "Owner": "platform",
+            "Tier": "private"
+          },
+          "vpc_id": "vpc-0f1e2d3c4b5a69788"
+        },
+        "after": {
+          "arn": "arn:aws:ec2:eu-west-1:111122223333:subnet/subnet-0c1d2e3f4a5b60719",
+          "availability_zone": "eu-west-1b",
+          "cidr_block": "10.0.4.0/22",
+          "id": "subnet-0c1d2e3f4a5b60719",
+          "map_public_ip_on_launch": false,
+          "region": "eu-west-1",
+          "tags": {
+            "Name": "saas-private-eu-west-1b",
+            "Owner": "platform",
+            "Tier": "private"
+          },
+          "tags_all": {
+            "Environment": "production",
+            "ManagedBy": "terraform",
+            "Project": "saas",
+            "Name": "saas-private-eu-west-1b",
+            "Owner": "platform",
+            "Tier": "private"
+          },
+          "vpc_id": "vpc-0f1e2d3c4b5a69788"
+        },
+        "after_unknown": {
+          "tags": {},
+          "tags_all": {}
+        },
+        "before_sensitive": {
+          "tags": {},
+          "tags_all": {}
+        },
+        "after_sensitive": {
+          "tags": {},
+          "tags_all": {}
+        }
+      }
+    },
+    {
+      "address": "aws_vpc.main",
+      "mode": "managed",
+      "type": "aws_vpc",
+      "name": "main",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": ["no-op"],
+        "before": {
+          "arn": "arn:aws:ec2:eu-west-1:111122223333:vpc/vpc-0f1e2d3c4b5a69788",
+          "cidr_block": "10.0.0.0/16",
+          "enable_dns_hostnames": true,
+          "enable_dns_support": true,
+          "id": "vpc-0f1e2d3c4b5a69788",
+          "region": "eu-west-1",
+          "tags": {
+            "Name": "saas-production",
+            "Owner": "platform"
+          },
+          "tags_all": {
+            "Environment": "production",
+            "ManagedBy": "terraform",
+            "Project": "saas",
+            "Name": "saas-production",
+            "Owner": "platform"
+          }
+        },
+        "after": {
+          "arn": "arn:aws:ec2:eu-west-1:111122223333:vpc/vpc-0f1e2d3c4b5a69788",
+          "cidr_block": "10.0.0.0/16",
+          "enable_dns_hostnames": true,
+          "enable_dns_support": true,
+          "id": "vpc-0f1e2d3c4b5a69788",
+          "region": "eu-west-1",
+          "tags": {
+            "Name": "saas-production",
+            "Owner": "platform"
+          },
+          "tags_all": {
+            "Environment": "production",
+            "ManagedBy": "terraform",
+            "Project": "saas",
+            "Name": "saas-production",
+            "Owner": "platform"
+          }
+        },
+        "after_unknown": {
+          "tags": {},
+          "tags_all": {}
+        },
+        "before_sensitive": {
+          "tags": {},
+          "tags_all": {}
+        },
+        "after_sensitive": {
+          "tags": {},
+          "tags_all": {}
+        }
+      }
+    }
+  ],
+  "prior_state": {
+    "format_version": "1.0",
+    "terraform_version": "1.17.3",
+    "values": {
+      "root_module": {
+        "resources": [
+          {
+            "address": "aws_elasticache_parameter_group.valkey",
+            "mode": "managed",
+            "type": "aws_elasticache_parameter_group",
+            "name": "valkey",
+            "provider_name": "registry.terraform.io/hashicorp/aws",
+            "schema_version": 0,
+            "values": {
+              "arn": "arn:aws:elasticache:eu-west-1:111122223333:parametergroup:saas-valkey8",
+              "family": "valkey8",
+              "id": "saas-valkey8",
+              "name": "saas-valkey8",
+              "parameter": [
+                {
+                  "name": "maxmemory-policy",
+                  "value": "noeviction"
+                }
+              ],
+              "region": "eu-west-1",
+              "tags": {
+                "Owner": "platform"
+              },
+              "tags_all": {
+                "Environment": "production",
+                "ManagedBy": "terraform",
+                "Project": "saas",
+                "Owner": "platform"
+              }
+            },
+            "sensitive_values": {
+              "parameter": [{}],
+              "tags": {},
+              "tags_all": {}
+            }
+          },
+          {
+            "address": "aws_s3_bucket.backups",
+            "mode": "managed",
+            "type": "aws_s3_bucket",
+            "name": "backups",
+            "provider_name": "registry.terraform.io/hashicorp/aws",
+            "schema_version": 0,
+            "values": {
+              "bucket": "saas-backups-111122223333",
+              "force_destroy": false,
+              "object_lock_enabled": false,
+              "region": "eu-west-1",
+              "tags": {
+                "Owner": "platform"
+              },
+              "tags_all": {
+                "Environment": "production",
+                "ManagedBy": "terraform",
+                "Project": "saas",
+                "Owner": "platform"
+              },
+              "arn": "arn:aws:s3:::saas-backups-111122223333",
+              "id": "saas-backups-111122223333"
+            },
+            "sensitive_values": {
+              "tags": {},
+              "tags_all": {}
+            }
+          },
+          {
+            "address": "aws_s3_bucket_public_access_block.backups",
+            "mode": "managed",
+            "type": "aws_s3_bucket_public_access_block",
+            "name": "backups",
+            "provider_name": "registry.terraform.io/hashicorp/aws",
+            "schema_version": 0,
+            "values": {
+              "block_public_acls": true,
+              "block_public_policy": true,
+              "ignore_public_acls": true,
+              "region": "eu-west-1",
+              "restrict_public_buckets": true,
+              "bucket": "saas-backups-111122223333",
+              "id": "saas-backups-111122223333"
+            },
+            "sensitive_values": {}
+          },
+          {
+            "address": "aws_subnet.private[0]",
+            "mode": "managed",
+            "type": "aws_subnet",
+            "name": "private",
+            "index": 0,
+            "provider_name": "registry.terraform.io/hashicorp/aws",
+            "schema_version": 0,
+            "values": {
+              "arn": "arn:aws:ec2:eu-west-1:111122223333:subnet/subnet-0b1c2d3e4f5a60718",
+              "availability_zone": "eu-west-1a",
+              "cidr_block": "10.0.0.0/22",
+              "id": "subnet-0b1c2d3e4f5a60718",
+              "map_public_ip_on_launch": false,
+              "region": "eu-west-1",
+              "tags": {
+                "Name": "saas-private-eu-west-1a",
+                "Owner": "platform",
+                "Tier": "private"
+              },
+              "tags_all": {
+                "Environment": "production",
+                "ManagedBy": "terraform",
+                "Project": "saas",
+                "Name": "saas-private-eu-west-1a",
+                "Owner": "platform",
+                "Tier": "private"
+              },
+              "vpc_id": "vpc-0f1e2d3c4b5a69788"
+            },
+            "sensitive_values": {
+              "tags": {},
+              "tags_all": {}
+            }
+          },
+          {
+            "address": "aws_subnet.private[1]",
+            "mode": "managed",
+            "type": "aws_subnet",
+            "name": "private",
+            "index": 1,
+            "provider_name": "registry.terraform.io/hashicorp/aws",
+            "schema_version": 0,
+            "values": {
+              "arn": "arn:aws:ec2:eu-west-1:111122223333:subnet/subnet-0c1d2e3f4a5b60719",
+              "availability_zone": "eu-west-1b",
+              "cidr_block": "10.0.4.0/22",
+              "id": "subnet-0c1d2e3f4a5b60719",
+              "map_public_ip_on_launch": false,
+              "region": "eu-west-1",
+              "tags": {
+                "Name": "saas-private-eu-west-1b",
+                "Owner": "platform",
+                "Tier": "private"
+              },
+              "tags_all": {
+                "Environment": "production",
+                "ManagedBy": "terraform",
+                "Project": "saas",
+                "Name": "saas-private-eu-west-1b",
+                "Owner": "platform",
+                "Tier": "private"
+              },
+              "vpc_id": "vpc-0f1e2d3c4b5a69788"
+            },
+            "sensitive_values": {
+              "tags": {},
+              "tags_all": {}
+            }
+          },
+          {
+            "address": "aws_vpc.main",
+            "mode": "managed",
+            "type": "aws_vpc",
+            "name": "main",
+            "provider_name": "registry.terraform.io/hashicorp/aws",
+            "schema_version": 0,
+            "values": {
+              "arn": "arn:aws:ec2:eu-west-1:111122223333:vpc/vpc-0f1e2d3c4b5a69788",
+              "cidr_block": "10.0.0.0/16",
+              "enable_dns_hostnames": true,
+              "enable_dns_support": true,
+              "id": "vpc-0f1e2d3c4b5a69788",
+              "region": "eu-west-1",
+              "tags": {
+                "Name": "saas-production",
+                "Owner": "platform"
+              },
+              "tags_all": {
+                "Environment": "production",
+                "ManagedBy": "terraform",
+                "Project": "saas",
+                "Name": "saas-production",
+                "Owner": "platform"
+              }
+            },
+            "sensitive_values": {
+              "tags": {},
+              "tags_all": {}
+            }
+          }
+        ]
+      }
+    }
+  },
+  "configuration": {
+    "provider_config": {
+      "aws": {
+        "name": "aws",
+        "full_name": "registry.terraform.io/hashicorp/aws",
+        "version_constraint": "~> 6.0",
+        "expressions": {
+          "region": {
+            "constant_value": "eu-west-1"
+          },
+          "default_tags": [
+            {
+              "tags": {
+                "constant_value": {
+                  "Environment": "production",
+                  "ManagedBy": "terraform",
+                  "Project": "saas"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "root_module": {
+      "resources": [
+        {
+          "address": "aws_elasticache_parameter_group.valkey",
+          "mode": "managed",
+          "type": "aws_elasticache_parameter_group",
+          "name": "valkey",
+          "provider_config_key": "aws",
+          "expressions": {
+            "family": {
+              "constant_value": "valkey8"
+            },
+            "name": {
+              "constant_value": "saas-valkey8"
+            },
+            "parameter": [
+              {
+                "name": {
+                  "constant_value": "maxmemory-policy"
+                },
+                "value": {
+                  "constant_value": "noeviction"
+                }
+              }
+            ]
+          },
+          "schema_version": 0
+        },
+        {
+          "address": "aws_s3_bucket.backups",
+          "mode": "managed",
+          "type": "aws_s3_bucket",
+          "name": "backups",
+          "provider_config_key": "aws",
+          "expressions": {
+            "bucket": {
+              "references": [
+                "data.aws_caller_identity.current.account_id",
+                "data.aws_caller_identity.current"
+              ]
+            }
+          },
+          "schema_version": 0
+        },
+        {
+          "address": "aws_s3_bucket_public_access_block.backups",
+          "mode": "managed",
+          "type": "aws_s3_bucket_public_access_block",
+          "name": "backups",
+          "provider_config_key": "aws",
+          "expressions": {
+            "bucket": {
+              "references": ["aws_s3_bucket.backups.id", "aws_s3_bucket.backups"]
+            },
+            "block_public_acls": {
+              "constant_value": true
+            },
+            "block_public_policy": {
+              "constant_value": true
+            },
+            "ignore_public_acls": {
+              "constant_value": true
+            },
+            "restrict_public_buckets": {
+              "constant_value": true
+            }
+          },
+          "schema_version": 0
+        },
+        {
+          "address": "aws_subnet.private",
+          "mode": "managed",
+          "type": "aws_subnet",
+          "name": "private",
+          "provider_config_key": "aws",
+          "expressions": {
+            "vpc_id": {
+              "references": ["aws_vpc.main.id", "aws_vpc.main"]
+            }
+          },
+          "schema_version": 1,
+          "count_expression": {
+            "constant_value": 2
+          }
+        },
+        {
+          "address": "aws_vpc.main",
+          "mode": "managed",
+          "type": "aws_vpc",
+          "name": "main",
+          "provider_config_key": "aws",
+          "expressions": {
+            "cidr_block": {
+              "constant_value": "10.0.0.0/16"
+            }
+          },
+          "schema_version": 1
+        }
+      ]
+    }
+  },
+  "timestamp": "2030-01-16T09:00:00Z",
+  "applyable": false,
+  "complete": true,
+  "errored": false
+}

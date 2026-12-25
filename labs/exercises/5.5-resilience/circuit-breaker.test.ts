@@ -245,7 +245,10 @@ describe('3. circuit breaker: events and options', () => {
       { ...OPTIONS, openMs: 0 },
       { ...OPTIONS, halfOpenCalls: 0 },
     ]) {
-      expect(thrown(() => createCircuitBreaker(time, options)), JSON.stringify(options)).toBeInstanceOf(RangeError);
+      expect(
+        thrown(() => createCircuitBreaker(time, options)),
+        JSON.stringify(options),
+      ).toBeInstanceOf(RangeError);
     }
   });
 });

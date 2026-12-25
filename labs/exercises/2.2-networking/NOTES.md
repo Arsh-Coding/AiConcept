@@ -10,12 +10,12 @@ curl -s -o /dev/null -w 'dns %{time_namelookup}\nconnect %{time_connect}\ntls %{
 
 Each value is seconds since the start, so subtract neighbors to get one phase.
 
-| Target                            | DNS | TCP connect | TLS | Server (first byte − TLS or connect) | Total |
-| --------------------------------- | --- | ----------- | --- | ------------------------------------ | ----- |
-| `http://localhost:3000/healthz`   |     |             | n/a |                                      |       |
-| `http://localhost:3000/readyz`    |     |             | n/a |                                      |       |
-| A public HTTPS site, first run    |     |             |     |                                      |       |
-| The same site, immediately again  |     |             |     |                                      |       |
+| Target                           | DNS | TCP connect | TLS | Server (first byte − TLS or connect) | Total |
+| -------------------------------- | --- | ----------- | --- | ------------------------------------ | ----- |
+| `http://localhost:3000/healthz`  |     |             | n/a |                                      |       |
+| `http://localhost:3000/readyz`   |     |             | n/a |                                      |       |
+| A public HTTPS site, first run   |     |             |     |                                      |       |
+| The same site, immediately again |     |             |     |                                      |       |
 
 Why `/readyz` is slower than `/healthz`, and why the second public run had a faster DNS phase (2–3 sentences):
 
@@ -53,10 +53,10 @@ for i in $(seq 1 500); do curl -s -o /dev/null localhost:3000/healthz; done
 ss -tan state time-wait '( sport = :3000 or dport = :3000 )' | wc -l
 ```
 
-| Measurement                                                   | Value |
-| ------------------------------------------------------------- | ----- |
-| TIME_WAIT sockets right after 500 `curl` runs                 |       |
-| The same count 70 seconds later                               |       |
+| Measurement                                                                                                                          | Value |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ----- |
+| TIME_WAIT sockets right after 500 `curl` runs                                                                                        |       |
+| The same count 70 seconds later                                                                                                      |       |
 | The same 500 requests from one `curl` process, which reuses its connection: `curl -s "localhost:3000/healthz?n=[1-500]" > /dev/null` |       |
 
 What the numbers show about connection reuse and ephemeral ports (2–3 sentences):
@@ -67,9 +67,9 @@ What the numbers show about connection reuse and ephemeral ports (2–3 sentence
 openssl s_client -connect <host>:443 -servername <host> -showcerts </dev/null
 ```
 
-| Question                                                     | Answer |
-| ------------------------------------------------------------ | ------ |
-| Protocol and cipher negotiated                               |        |
-| How many certificates the server sent, and their subjects    |        |
-| The verify result line                                        |        |
-| What changes without `-servername` on a shared host           |        |
+| Question                                                  | Answer |
+| --------------------------------------------------------- | ------ |
+| Protocol and cipher negotiated                            |        |
+| How many certificates the server sent, and their subjects |        |
+| The verify result line                                    |        |
+| What changes without `-servername` on a shared host       |        |

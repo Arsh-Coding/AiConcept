@@ -7,12 +7,14 @@ export interface QueueEstimate {
 }
 
 function nonNegative(name: string, value: number): number {
-  if (!Number.isFinite(value) || value < 0) throw new RangeError(`${name} must be a finite number >= 0, got ${value}`);
+  if (!Number.isFinite(value) || value < 0)
+    throw new RangeError(`${name} must be a finite number >= 0, got ${value}`);
   return value;
 }
 
 function positive(name: string, value: number): number {
-  if (!Number.isFinite(value) || value <= 0) throw new RangeError(`${name} must be a finite number > 0, got ${value}`);
+  if (!Number.isFinite(value) || value <= 0)
+    throw new RangeError(`${name} must be a finite number > 0, got ${value}`);
   return value;
 }
 
@@ -42,7 +44,8 @@ export function vusNeeded(ratePerSecond: number, responseTimeMs: number, thinkTi
 }
 
 export function poolThroughput(poolSize: number, holdTimeMs: number): number {
-  if (!Number.isInteger(poolSize) || poolSize < 1) throw new RangeError(`poolSize must be an integer >= 1, got ${poolSize}`);
+  if (!Number.isInteger(poolSize) || poolSize < 1)
+    throw new RangeError(`poolSize must be an integer >= 1, got ${poolSize}`);
   return (poolSize * 1000) / positive('holdTimeMs', holdTimeMs);
 }
 

@@ -20,7 +20,8 @@ const MESSAGES: ChatMessage[] = [
   { role: 'user', content: 'Checkout returns 502 for every customer since 09:00.' },
 ];
 
-const VALID = '{"category":"outage","priority":1,"summary":"Checkout returns 502","affectedServices":["checkout"]}';
+const VALID =
+  '{"category":"outage","priority":1,"summary":"Checkout returns 502","affectedServices":["checkout"]}';
 const INVALID = '{"category":"outage","priority":7,"summary":"","affectedServices":["checkout"]}';
 
 const isTodo = (error: unknown) => error instanceof Error && error.message.startsWith('Not implemented yet');
@@ -42,7 +43,8 @@ function scripted(...answers: (string | Error)[]) {
   const generate = (request: StructuredRequest): Promise<string> => {
     requests.push(request);
     const answer = answers[requests.length - 1];
-    if (answer === undefined) return Promise.reject(new Error(`No scripted answer for call ${requests.length}`));
+    if (answer === undefined)
+      return Promise.reject(new Error(`No scripted answer for call ${requests.length}`));
     return answer instanceof Error ? Promise.reject(answer) : Promise.resolve(answer);
   };
   return { requests, generate };
@@ -71,7 +73,12 @@ describe('3. validating the answer', () => {
   it('accepts a valid answer and returns the typed value', () => {
     expect(parseStructured(VALID, Triage)).toEqual({
       ok: true,
-      value: { category: 'outage', priority: 1, summary: 'Checkout returns 502', affectedServices: ['checkout'] },
+      value: {
+        category: 'outage',
+        priority: 1,
+        summary: 'Checkout returns 502',
+        affectedServices: ['checkout'],
+      },
     });
   });
 
@@ -102,9 +109,18 @@ describe('3. validating the answer', () => {
 describe('3. generating with one repair', () => {
   it('returns the first valid answer without a repair', async () => {
     const model = scripted(VALID);
-    const result = await generateStructured(MESSAGES, { schema: Triage, name: 'ticket_triage', generate: model.generate });
+    const result = await generateStructured(MESSAGES, {
+      schema: Triage,
+      name: 'ticket_triage',
+      generate: model.generate,
+    });
     expect(result).toEqual({
-      value: { category: 'outage', priority: 1, summary: 'Checkout returns 502', affectedServices: ['checkout'] },
+      value: {
+        category: 'outage',
+        priority: 1,
+        summary: 'Checkout returns 502',
+        affectedServices: ['checkout'],
+      },
       attempts: 1,
     });
     expect(model.requests).toHaveLength(1);
@@ -121,13 +137,21 @@ describe('3. generating with one repair', () => {
 
   it('accepts a fenced answer without a repair', async () => {
     const model = scripted(`\`\`\`json\n${VALID}\n\`\`\``);
-    const result = await generateStructured(MESSAGES, { schema: Triage, name: 'ticket_triage', generate: model.generate });
+    const result = await generateStructured(MESSAGES, {
+      schema: Triage,
+      name: 'ticket_triage',
+      generate: model.generate,
+    });
     expect(result.attempts).toBe(1);
   });
 
   it('repairs an invalid answer by sending it back with every error', async () => {
     const model = scripted(INVALID, VALID);
-    const result = await generateStructured(MESSAGES, { schema: Triage, name: 'ticket_triage', generate: model.generate });
+    const result = await generateStructured(MESSAGES, {
+      schema: Triage,
+      name: 'ticket_triage',
+      generate: model.generate,
+    });
     expect(result).toMatchObject({ attempts: 2, value: { priority: 1 } });
 
     const repair = model.requests[1];
@@ -143,18 +167,29 @@ describe('3. generating with one repair', () => {
 
   it('repairs an answer cut off mid-JSON', async () => {
     const model = scripted('{"category":"outage","priority":1,"summ', VALID);
-    const result = await generateStructured(MESSAGES, { schema: Triage, name: 'ticket_triage', generate: model.generate });
+    const result = await generateStructured(MESSAGES, {
+      schema: Triage,
+      name: 'ticket_triage',
+      generate: model.generate,
+    });
     expect(result.attempts).toBe(2);
   });
 
   it('catches a rule that JSON Schema cannot express', async () => {
     const Window = z
       .object({ startsAt: z.iso.datetime(), endsAt: z.iso.datetime() })
-      .refine((window) => window.endsAt > window.startsAt, { error: 'endsAt must be after startsAt', path: ['endsAt'] });
+      .refine((window) => window.endsAt > window.startsAt, {
+        error: 'endsAt must be after startsAt',
+        path: ['endsAt'],
+      });
     // Schema-valid JSON (constrained decoding would allow it) that breaks the business rule.
     const backwards = '{"startsAt":"2030-01-15T10:00:00Z","endsAt":"2030-01-15T09:00:00Z"}';
     const model = scripted(backwards, '{"startsAt":"2030-01-15T09:00:00Z","endsAt":"2030-01-15T10:00:00Z"}');
-    const result = await generateStructured(MESSAGES, { schema: Window, name: 'maintenance_window', generate: model.generate });
+    const result = await generateStructured(MESSAGES, {
+      schema: Window,
+      name: 'maintenance_window',
+      generate: model.generate,
+    });
     expect(result.attempts).toBe(2);
     expect(model.requests[1]?.messages.at(-1)?.content).toContain('endsAt: endsAt must be after startsAt');
   });
@@ -166,7 +201,11 @@ describe('3. generating with one repair', () => {
       generateStructured(MESSAGES, { schema: Triage, name: 'ticket_triage', generate: model.generate }),
     );
     expect(error).toBeInstanceOf(StructuredOutputError);
-    expect(error).toMatchObject({ rawText: stillWrong, attempts: 2, errors: [expect.stringMatching(/^category: /)] });
+    expect(error).toMatchObject({
+      rawText: stillWrong,
+      attempts: 2,
+      errors: [expect.stringMatching(/^category: /)],
+    });
     expect(model.requests).toHaveLength(2);
   });
 

@@ -59,7 +59,10 @@ function field(value: unknown, key: string): unknown {
   return typeof value === 'object' && value !== null ? (value as Record<string, unknown>)[key] : undefined;
 }
 
-export function verifyProducer(contracts: readonly EventContract[], messages: readonly unknown[]): ProducerReport {
+export function verifyProducer(
+  contracts: readonly EventContract[],
+  messages: readonly unknown[],
+): ProducerReport {
   const problems: ProducerProblem[] = [];
   messages.forEach((message, index) => {
     const id = field(message, 'id');
@@ -130,7 +133,11 @@ export function checkCompatibility(previous: EventContract, next: EventContract)
     throw new TypeError(`Cannot compare ${previous.type} with ${next.type}: they are different events`);
   }
   const breaks: CompatibilityBreak[] = [];
-  const check = (direction: CompatibilityBreak['direction'], examples: readonly unknown[], schema: z.ZodType) => {
+  const check = (
+    direction: CompatibilityBreak['direction'],
+    examples: readonly unknown[],
+    schema: z.ZodType,
+  ) => {
     examples.forEach((example, index) => {
       for (const issue of issuesOf(schema, example)) {
         breaks.push({ direction, example: index, path: joinPath(issue.path), message: issue.message });

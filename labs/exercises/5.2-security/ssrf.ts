@@ -69,6 +69,10 @@ export function isPublicAddress(address: string): boolean {
   return todo('5.2', 'isPublicAddress', address);
 }
 
-export function checkOutboundUrl(input: string, resolver: Resolver, policy: OutboundPolicy = {}): Promise<OutboundCheck> {
+export function checkOutboundUrl(
+  input: string,
+  resolver: Resolver,
+  policy: OutboundPolicy = {},
+): Promise<OutboundCheck> {
   return todo('5.2', 'checkOutboundUrl', input, resolver, policy);
 }

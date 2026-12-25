@@ -68,7 +68,11 @@ export function planRebuild(input: RebuildInput): RebuildPlan {
   const rebuild: number[] = [];
 
   /** Whether one instruction's cache key changed, given the args its stage declared so far. */
-  const missesCache = (instruction: Instruction, stageIndex: number, declared: ReadonlySet<string>): boolean => {
+  const missesCache = (
+    instruction: Instruction,
+    stageIndex: number,
+    declared: ReadonlySet<string>,
+  ): boolean => {
     const changedDeclared = [...declared].filter((name) => changedArgs.has(name));
     if (changedDeclared.length > 0) {
       // RUN gets every declared build arg as an environment variable, used or not.
@@ -118,7 +122,9 @@ export function planRebuild(input: RebuildInput): RebuildPlan {
   }
 
   return {
-    stages: stages.filter((stage) => needed.has(stage.index)).map((stage) => stage.name ?? String(stage.index)),
+    stages: stages
+      .filter((stage) => needed.has(stage.index))
+      .map((stage) => stage.name ?? String(stage.index)),
     rebuild: rebuild.sort((a, b) => a - b),
   };
 }

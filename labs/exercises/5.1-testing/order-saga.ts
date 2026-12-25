@@ -17,13 +17,7 @@
  */
 
 export type OrderStatus =
-  | 'pending'
-  | 'stock_reserved'
-  | 'payment_authorized'
-  | 'confirmed'
-  | 'cancelling'
-  | 'cancelled'
-  | 'rejected';
+  'pending' | 'stock_reserved' | 'payment_authorized' | 'confirmed' | 'cancelling' | 'cancelled' | 'rejected';
 
 export type CancellationReason = 'payment_declined' | 'payment_timeout' | 'customer_cancelled';
 
@@ -159,7 +153,11 @@ export const orderSaga: OrderSaga = {
       case 'payment_authorized':
         switch (input.type) {
           case 'payment.captured':
-            return { state: moveTo(state, 'confirmed'), commands: ['inventory.commit'], events: ['order.confirmed'] };
+            return {
+              state: moveTo(state, 'confirmed'),
+              commands: ['inventory.commit'],
+              events: ['order.confirmed'],
+            };
           case 'payment.failed':
             // The capture failed, and the authorization still holds the money.
             return startCancelling(state, reasonFor(input.reason), { release: true, void: true });

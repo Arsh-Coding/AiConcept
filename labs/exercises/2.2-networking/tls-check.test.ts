@@ -32,7 +32,11 @@ describe('3. checkChain: building the path', () => {
   });
 
   it('reports certificates sent in the wrong order', () => {
-    expect(check(['leaf', 'root', 'intermediate'])).toEqual({ ok: false, problem: 'broken-chain', subject: LEAF });
+    expect(check(['leaf', 'root', 'intermediate'])).toEqual({
+      ok: false,
+      problem: 'broken-chain',
+      subject: LEAF,
+    });
   });
 
   it('reports a certificate edited after it was signed', () => {
@@ -114,7 +118,10 @@ describe('3. checkChain: validity windows', () => {
 
 describe('3. checkChain: host names', () => {
   it('matches subjectAltName entries case-insensitively', () => {
-    expect(check(['leaf', 'intermediate'], { hostname: 'API.Example.TEST' })).toEqual({ ok: true, path: VALID_PATH });
+    expect(check(['leaf', 'intermediate'], { hostname: 'API.Example.TEST' })).toEqual({
+      ok: true,
+      path: VALID_PATH,
+    });
     expect(check(['leaf', 'intermediate'], { hostname: 'www.example.test' })).toEqual({
       ok: false,
       problem: 'hostname-mismatch',
@@ -123,7 +130,10 @@ describe('3. checkChain: host names', () => {
   });
 
   it('matches IP addresses against IP entries', () => {
-    expect(check(['leaf', 'intermediate'], { hostname: '127.0.0.1' })).toEqual({ ok: true, path: VALID_PATH });
+    expect(check(['leaf', 'intermediate'], { hostname: '127.0.0.1' })).toEqual({
+      ok: true,
+      path: VALID_PATH,
+    });
     expect(check(['leaf', 'intermediate'], { hostname: '127.0.0.2' })).toEqual({
       ok: false,
       problem: 'hostname-mismatch',
@@ -138,11 +148,16 @@ describe('3. checkChain: host names', () => {
   ])('applies a wildcard to exactly one label: %s', (hostname, accepted) => {
     const result = check(['wildcard', 'intermediate'], { hostname });
     expect(result.ok).toBe(accepted);
-    if (!result.ok) expect(result).toEqual({ ok: false, problem: 'hostname-mismatch', subject: 'CN=*.example.test' });
+    if (!result.ok)
+      expect(result).toEqual({ ok: false, problem: 'hostname-mismatch', subject: 'CN=*.example.test' });
   });
 
   it('ignores the subject common name', () => {
-    expect(check(['cn-only', 'intermediate'])).toEqual({ ok: false, problem: 'hostname-mismatch', subject: LEAF });
+    expect(check(['cn-only', 'intermediate'])).toEqual({
+      ok: false,
+      problem: 'hostname-mismatch',
+      subject: LEAF,
+    });
   });
 });
 

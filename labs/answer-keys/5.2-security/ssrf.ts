@@ -95,7 +95,9 @@ export async function checkOutboundUrl(
   const host = url.hostname.startsWith('[') ? url.hostname.slice(1, -1) : url.hostname;
   const literal = isIP(host);
   if (literal !== 0) {
-    return isPublicAddress(host) ? { ok: true, url, address: host, family: literal === 4 ? 4 : 6 } : reject('blocked-address');
+    return isPublicAddress(host)
+      ? { ok: true, url, address: host, family: literal === 4 ? 4 : 6 }
+      : reject('blocked-address');
   }
 
   let addresses: readonly string[];

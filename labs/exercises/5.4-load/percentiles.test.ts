@@ -111,7 +111,12 @@ describe('1. merging results from several load generators', () => {
     expect(merged.min).toBe(5);
     expect(merged.max).toBe(100);
     expect(merged.mean, 'weighted by count, not (20 + 52.5) / 2').toBeCloseTo(33, 10);
-    expect(Object.keys(merged).sort(), 'percentiles are not mergeable').toEqual(['count', 'max', 'mean', 'min']);
+    expect(Object.keys(merged).sort(), 'percentiles are not mergeable').toEqual([
+      'count',
+      'max',
+      'mean',
+      'min',
+    ]);
   });
 
   it('merges earlier merges the same way', () => {
@@ -138,7 +143,10 @@ describe('1. merging results from several load generators', () => {
     const combined = percentile([...generatorA, ...generatorB], 99); // 1% slow overall
     expect(combined).toBeCloseTo(29.8, 8);
     expect(Math.abs((p99A + p99B) / 2 - combined), 'the average of the p99s').toBeGreaterThan(400);
-    expect(Math.max(p99A, p99B) / combined, 'the worst p99 is an upper bound, not the answer').toBeGreaterThan(30);
+    expect(
+      Math.max(p99A, p99B) / combined,
+      'the worst p99 is an upper bound, not the answer',
+    ).toBeGreaterThan(30);
   });
 
   it('throws RangeError for an empty list', () => {

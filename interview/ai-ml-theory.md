@@ -10,12 +10,12 @@ A model learns a function from data instead of following hand-written rules. The
 
 ### Types of learning
 
-| Type            | Data                          | Examples                                                    |
-| --------------- | ----------------------------- | ----------------------------------------------------------- |
-| Supervised      | Inputs with labels            | Regression (predict a number), classification (predict a class) |
-| Unsupervised    | Inputs only                   | Clustering (k-means), dimensionality reduction (PCA)        |
-| Self-supervised | Labels made from the data itself | Predict the next token: how LLMs are pretrained          |
-| Reinforcement   | Actions and rewards           | Game-playing agents; RLHF for aligning LLMs                 |
+| Type            | Data                             | Examples                                                        |
+| --------------- | -------------------------------- | --------------------------------------------------------------- |
+| Supervised      | Inputs with labels               | Regression (predict a number), classification (predict a class) |
+| Unsupervised    | Inputs only                      | Clustering (k-means), dimensionality reduction (PCA)            |
+| Self-supervised | Labels made from the data itself | Predict the next token: how LLMs are pretrained                 |
+| Reinforcement   | Actions and rewards              | Game-playing agents; RLHF for aligning LLMs                     |
 
 ### Train, validation and test splits
 
@@ -28,9 +28,9 @@ A model learns a function from data instead of following hand-written rules. The
 
 ### Overfitting, underfitting and the bias-variance trade-off
 
-| Problem      | Training error | Validation error | Cause                         | Fixes                                                                  |
-| ------------ | -------------- | ---------------- | ----------------------------- | ---------------------------------------------------------------------- |
-| Underfitting | High           | High             | High **bias**: model too simple | Bigger model, better features, train longer, less regularization       |
+| Problem      | Training error | Validation error | Cause                              | Fixes                                                                           |
+| ------------ | -------------- | ---------------- | ---------------------------------- | ------------------------------------------------------------------------------- |
+| Underfitting | High           | High             | High **bias**: model too simple    | Bigger model, better features, train longer, less regularization                |
 | Overfitting  | Low            | High             | High **variance**: memorizes noise | More data, regularization, simpler model, dropout, early stopping, augmentation |
 
 Expected error = bias² + variance + irreducible noise. Making a model more flexible lowers bias and raises variance; the best model balances them. **Learning curves** (training and validation error as data or training time grows) show which problem you have.
@@ -58,12 +58,12 @@ Expected error = bias² + variance + irreducible noise. Making a model more flex
 
 Confusion matrix: true positives (TP), false positives (FP), false negatives (FN), true negatives (TN).
 
-| Metric    | Formula                     | Question it answers                         | Prefer when                                        |
-| --------- | --------------------------- | ------------------------------------------- | -------------------------------------------------- |
-| Precision | TP / (TP + FP)              | Of everything I flagged, how much was right? | False alarms are costly (spam filter hiding real email) |
-| Recall    | TP / (TP + FN)              | Of all real positives, how many did I find?  | Misses are costly (fraud, disease screening)       |
-| F1        | 2PR / (P + R)               | One number balancing both                    | You need a single score and classes are imbalanced |
-| Accuracy  | (TP + TN) / all             | How often am I right?                        | Only when classes are roughly balanced             |
+| Metric    | Formula         | Question it answers                          | Prefer when                                             |
+| --------- | --------------- | -------------------------------------------- | ------------------------------------------------------- |
+| Precision | TP / (TP + FP)  | Of everything I flagged, how much was right? | False alarms are costly (spam filter hiding real email) |
+| Recall    | TP / (TP + FN)  | Of all real positives, how many did I find?  | Misses are costly (fraud, disease screening)            |
+| F1        | 2PR / (P + R)   | One number balancing both                    | You need a single score and classes are imbalanced      |
+| Accuracy  | (TP + TN) / all | How often am I right?                        | Only when classes are roughly balanced                  |
 
 - **Imbalance trap:** if 99% of transactions are legitimate, a model that always says "legitimate" is 99% accurate and useless.
 - **ROC-AUC:** plots true positive rate against false positive rate across all thresholds. It equals the probability that a random positive gets a higher score than a random negative. 0.5 is random guessing.

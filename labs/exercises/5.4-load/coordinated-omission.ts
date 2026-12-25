@@ -38,6 +38,10 @@ export function correctCoordinatedOmission(samples: readonly number[], expectedI
   return todo('5.4', 'correctCoordinatedOmission', samples, expectedIntervalMs);
 }
 
-export function compareTail(samples: readonly number[], expectedIntervalMs: number, p: number): TailComparison {
+export function compareTail(
+  samples: readonly number[],
+  expectedIntervalMs: number,
+  p: number,
+): TailComparison {
   return todo('5.4', 'compareTail', samples, expectedIntervalMs, p);
 }

@@ -75,7 +75,10 @@ const headerGetter: TextMapGetter<Readonly<Record<string, unknown>>> = {
 
 function recordFailure(span: Span, error: unknown): void {
   span.setAttribute('error.type', error instanceof Error ? error.name : '_OTHER');
-  span.setStatus({ code: SpanStatusCode.ERROR, message: error instanceof Error ? error.message : String(error) });
+  span.setStatus({
+    code: SpanStatusCode.ERROR,
+    message: error instanceof Error ? error.message : String(error),
+  });
 }
 
 /** Runs `work` inside the span's context, records a failure, and always ends the span. */
@@ -90,11 +93,18 @@ async function within(span: Span, parent: Context, work: () => Promise<void>): P
   }
 }
 
-export function createTracedPublisher(tracer: Tracer, send: Send): (message: OutgoingMessage) => Promise<void> {
+export function createTracedPublisher(
+  tracer: Tracer,
+  send: Send,
+): (message: OutgoingMessage) => Promise<void> {
   return async (message) => {
     // An outbox row keeps the request's context: the relay publishes long after the request ended.
-    const stored = message.parent === undefined ? undefined : propagation.extract(ROOT_CONTEXT, { traceparent: message.parent });
-    const parent = stored !== undefined && trace.getSpanContext(stored) !== undefined ? stored : context.active();
+    const stored =
+      message.parent === undefined
+        ? undefined
+        : propagation.extract(ROOT_CONTEXT, { traceparent: message.parent });
+    const parent =
+      stored !== undefined && trace.getSpanContext(stored) !== undefined ? stored : context.active();
 
     const destination = destinationName(message.exchange, message.routingKey);
     const attributes: Attributes = {
@@ -146,14 +156,19 @@ export function traceHandler(tracer: Tracer, handler: Handler): Handler {
       'messaging.message.body.size': delivery.content.byteLength,
     };
     if (routingKey !== '') attributes['rabbitmq.destination.routing_key'] = routingKey;
-    if (delivery.properties.messageId !== undefined) attributes['messaging.message.id'] = delivery.properties.messageId;
+    if (delivery.properties.messageId !== undefined)
+      attributes['messaging.message.id'] = delivery.properties.messageId;
     if (delivery.properties.correlationId !== undefined) {
       attributes['messaging.message.conversation_id'] = delivery.properties.correlationId;
     }
 
     // Single-message processing may use the creation context as parent (semantic conventions);
     // the link keeps the relation explicit for backends that show links.
-    const span = tracer.startSpan(`process ${destination}`, { kind: SpanKind.CONSUMER, attributes, links }, creation);
+    const span = tracer.startSpan(
+      `process ${destination}`,
+      { kind: SpanKind.CONSUMER, attributes, links },
+      creation,
+    );
     await within(span, creation, () => handler(delivery));
   };
 }

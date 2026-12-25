@@ -26,8 +26,13 @@ describe('3. safeRedirect', () => {
   });
 
   it('allows several origins, compared after normalizing the list', () => {
-    const policy = { allowedOrigins: ['https://app.example.com/', 'HTTPS://admin.example.com'], fallback: '/home' };
-    expect(safeRedirect('https://admin.example.com/products', policy)).toBe('https://admin.example.com/products');
+    const policy = {
+      allowedOrigins: ['https://app.example.com/', 'HTTPS://admin.example.com'],
+      fallback: '/home',
+    };
+    expect(safeRedirect('https://admin.example.com/products', policy)).toBe(
+      'https://admin.example.com/products',
+    );
     expect(safeRedirect('https://evil.example/', policy)).toBe('/home');
   });
 

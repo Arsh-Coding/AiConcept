@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { createHistogram, merge, quantile, record, type Histogram } from '#impl/5.3-observability/histogram.ts';
+import {
+  createHistogram,
+  merge,
+  quantile,
+  record,
+  type Histogram,
+} from '#impl/5.3-observability/histogram.ts';
 
 /** Milliseconds, like a latency histogram with a handful of buckets. */
 const BOUNDS = [10, 25, 50, 100, 250, 500, 1000, 2500];
@@ -33,7 +39,12 @@ function lcg(seed: number): () => number {
 
 describe('3. recording', () => {
   it('starts empty with one more bucket than bounds', () => {
-    expect(createHistogram([100, 200, 300])).toEqual({ bounds: [100, 200, 300], counts: [0, 0, 0, 0], count: 0, sum: 0 });
+    expect(createHistogram([100, 200, 300])).toEqual({
+      bounds: [100, 200, 300],
+      counts: [0, 0, 0, 0],
+      count: 0,
+      sum: 0,
+    });
   });
 
   it('puts values in the first bucket whose bound is at least the value', () => {
@@ -57,9 +68,12 @@ describe('3. recording', () => {
     },
   );
 
-  it.each([Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])('rejects recording %d', (value) => {
-    expect(thrownBy(() => record(createHistogram([100]), value))).toBeInstanceOf(RangeError);
-  });
+  it.each([Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
+    'rejects recording %d',
+    (value) => {
+      expect(thrownBy(() => record(createHistogram([100]), value))).toBeInstanceOf(RangeError);
+    },
+  );
 });
 
 describe('3. quantile', () => {
@@ -98,7 +112,9 @@ describe('3. quantile', () => {
   it('stays inside the bucket that holds the exact percentile', () => {
     const next = lcg(20300115);
     // Skewed latencies between about 7 and 240 ms, most of them around 40 ms.
-    const samples = Array.from({ length: 10_000 }, () => Math.round(40 * Math.exp(1.2 * (next() + next() + next() - 1.5))));
+    const samples = Array.from({ length: 10_000 }, () =>
+      Math.round(40 * Math.exp(1.2 * (next() + next() + next() - 1.5))),
+    );
     const histogram = withValues(BOUNDS, samples);
     const sorted = [...samples].sort((a, b) => a - b);
     for (const q of [0.5, 0.9, 0.95, 0.99]) {
@@ -121,8 +137,12 @@ describe('3. merging', () => {
   });
 
   it('refuses histograms with different bounds', () => {
-    expect(thrownBy(() => merge(createHistogram([100, 200]), createHistogram([100, 250])))).toBeInstanceOf(RangeError);
-    expect(thrownBy(() => merge(createHistogram([100]), createHistogram([100, 200])))).toBeInstanceOf(RangeError);
+    expect(thrownBy(() => merge(createHistogram([100, 200]), createHistogram([100, 250])))).toBeInstanceOf(
+      RangeError,
+    );
+    expect(thrownBy(() => merge(createHistogram([100]), createHistogram([100, 200])))).toBeInstanceOf(
+      RangeError,
+    );
   });
 
   it('shows why averaging the p95 of each instance is wrong', () => {

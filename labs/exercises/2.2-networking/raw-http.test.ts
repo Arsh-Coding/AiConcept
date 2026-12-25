@@ -83,7 +83,12 @@ describe('1. httpGet: status line and headers', () => {
       reply.end();
     });
     const response = await get(target);
-    expect(response).toMatchObject({ httpVersion: '1.1', status: 404, reason: 'Not Found', framing: 'content-length' });
+    expect(response).toMatchObject({
+      httpVersion: '1.1',
+      status: 404,
+      reason: 'Not Found',
+      framing: 'content-length',
+    });
     expect(response.headers).toEqual({
       'content-type': ['text/plain'],
       'content-length': ['9'],
@@ -148,7 +153,9 @@ describe('1. httpGet: finding the end of the body', () => {
   it('keeps binary bodies byte-exact, including CRLF CRLF inside them', async () => {
     const body = Buffer.from([0, 255, 13, 10, 13, 10, 0xe2, 0x82, 0xac, 128]);
     const target = await serve(async (reply) => {
-      await reply.sendAll(pieces(Buffer.concat([Buffer.from('HTTP/1.1 200 OK\r\nContent-Length: 10\r\n\r\n'), body]), 3));
+      await reply.sendAll(
+        pieces(Buffer.concat([Buffer.from('HTTP/1.1 200 OK\r\nContent-Length: 10\r\n\r\n'), body]), 3),
+      );
     });
     expect((await get(target)).body.equals(body)).toBe(true);
   });
@@ -175,7 +182,9 @@ describe('1. httpGet: finding the end of the body', () => {
 
   it('accepts upper-case hex and leading zeros in chunk sizes', async () => {
     const target = await serve(async (reply) => {
-      await reply.send('HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n00A\r\n0123456789\r\n0000\r\n\r\n');
+      await reply.send(
+        'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n00A\r\n0123456789\r\n0000\r\n\r\n',
+      );
     });
     expect((await get(target)).body.toString()).toBe('0123456789');
   });
@@ -193,7 +202,11 @@ describe('1. httpGet: finding the end of the body', () => {
 
   it('reads until the connection closes when there is no length', async () => {
     const target = await serve(async (reply) => {
-      await reply.sendAll(['HTTP/1.0 200 OK\r\nContent-Type: text/plain\r\n\r\n', 'first part, ', 'second part']);
+      await reply.sendAll([
+        'HTTP/1.0 200 OK\r\nContent-Type: text/plain\r\n\r\n',
+        'first part, ',
+        'second part',
+      ]);
       reply.end();
     });
     const response = await get(target);
@@ -232,10 +245,19 @@ describe('1. httpGet: failures', () => {
     ['an unknown protocol', 'HTTX/1.1 200 OK\r\nContent-Length: 0\r\n\r\n'],
     ['a header without a colon', 'HTTP/1.1 200 OK\r\nNo-Colon-Here\r\nContent-Length: 0\r\n\r\n'],
     ['whitespace before the colon', 'HTTP/1.1 200 OK\r\nContent-Length : 2\r\n\r\nok'],
-    ['conflicting Content-Length values', 'HTTP/1.1 200 OK\r\nContent-Length: 2\r\nContent-Length: 3\r\n\r\nok!'],
+    [
+      'conflicting Content-Length values',
+      'HTTP/1.1 200 OK\r\nContent-Length: 2\r\nContent-Length: 3\r\n\r\nok!',
+    ],
     ['a negative Content-Length', 'HTTP/1.1 200 OK\r\nContent-Length: -1\r\n\r\n'],
-    ['an invalid chunk size', 'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\nZZ\r\nhello\r\n0\r\n\r\n'],
-    ['chunk data without its CRLF', 'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n3\r\nabcX\r\n0\r\n\r\n'],
+    [
+      'an invalid chunk size',
+      'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\nZZ\r\nhello\r\n0\r\n\r\n',
+    ],
+    [
+      'chunk data without its CRLF',
+      'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n3\r\nabcX\r\n0\r\n\r\n',
+    ],
   ])('rejects %s as malformed', async (_name, response) => {
     const target = await serve(async (reply) => {
       await reply.send(response);
@@ -254,6 +276,8 @@ describe('1. httpGet: failures', () => {
     const closedUrl = target.url;
     await target.close();
     server = undefined;
-    await expect(httpGet(`${closedUrl}/`, { timeoutMs: 5_000 })).rejects.toMatchObject({ code: 'ECONNREFUSED' });
+    await expect(httpGet(`${closedUrl}/`, { timeoutMs: 5_000 })).rejects.toMatchObject({
+      code: 'ECONNREFUSED',
+    });
   });
 });

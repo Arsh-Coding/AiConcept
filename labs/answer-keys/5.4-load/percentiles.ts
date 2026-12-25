@@ -45,7 +45,11 @@ function fromSorted(sorted: readonly number[], p: number, method: PercentileMeth
   return below + (h - lower) * (above - below);
 }
 
-export function percentile(samples: readonly number[], p: number, method: PercentileMethod = 'linear'): number {
+export function percentile(
+  samples: readonly number[],
+  p: number,
+  method: PercentileMethod = 'linear',
+): number {
   // `!(p >= 0 && p <= 100)` is also true for NaN, which every comparison rejects.
   if (!(p >= 0 && p <= 100)) throw new RangeError(`p must be from 0 to 100, got ${p}`);
   return fromSorted(sortedCopy(samples), p, method);

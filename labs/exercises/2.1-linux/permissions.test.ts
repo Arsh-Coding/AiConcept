@@ -71,13 +71,20 @@ describe('1. parseMode, formatMode and applyUmask', () => {
     expect(parseMode(symbolic)).toBe(mode);
   });
 
-  it.each(['', 'rwxr-xr-', 'rwxr-xr-xx', 'xrwxr-xr-x', 'rwxr-xr-s', 'rwtr-xr-x', 'xwrr-xr-x', 'rwxr-xr-?', 'RWXR-XR-X'])(
-    'rejects %j',
-    (symbolic) => {
-      expect(parseMode('rwxr-xr-x'), 'valid input still parses').toBe(0o755);
-      expect(() => parseMode(symbolic)).toThrow();
-    },
-  );
+  it.each([
+    '',
+    'rwxr-xr-',
+    'rwxr-xr-xx',
+    'xrwxr-xr-x',
+    'rwxr-xr-s',
+    'rwtr-xr-x',
+    'xwrr-xr-x',
+    'rwxr-xr-?',
+    'RWXR-XR-X',
+  ])('rejects %j', (symbolic) => {
+    expect(parseMode('rwxr-xr-x'), 'valid input still parses').toBe(0o755);
+    expect(() => parseMode(symbolic)).toThrow();
+  });
 
   it.each([
     [0o755, 'rwxr-xr-x'],
@@ -279,7 +286,9 @@ describe('3. checkPath', () => {
   });
 
   it('rejects relative paths', () => {
-    expect(checkPath(saas, server, '/etc/saas/saas.env', 'read'), 'absolute paths still work').toEqual({ ok: true });
+    expect(checkPath(saas, server, '/etc/saas/saas.env', 'read'), 'absolute paths still work').toEqual({
+      ok: true,
+    });
     expect(() => checkPath(saas, server, 'etc/saas/saas.env', 'read')).toThrow();
   });
 });

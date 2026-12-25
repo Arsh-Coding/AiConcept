@@ -6,7 +6,9 @@ const dockerfile = (...lines: string[]): string => lines.join('\n');
 
 describe('1. parseDockerfile', () => {
   it('reads keywords case-insensitively, with trimmed arguments and line numbers', () => {
-    const parsed = parseDockerfile(dockerfile('FROM node:24-bookworm-slim', '', 'workdir /app', 'Run   npm ci  '));
+    const parsed = parseDockerfile(
+      dockerfile('FROM node:24-bookworm-slim', '', 'workdir /app', 'Run   npm ci  '),
+    );
     expect(parsed.globalArgs).toEqual([]);
     expect(parsed.stages).toEqual([
       {
@@ -24,14 +26,23 @@ describe('1. parseDockerfile', () => {
 
   it('skips comments, including indented ones and parser directives, but keeps # inside arguments', () => {
     const parsed = parseDockerfile(
-      dockerfile('# syntax=docker/dockerfile:1', 'FROM alpine', '  # an indented comment', 'RUN echo "#1 is not a comment"'),
+      dockerfile(
+        '# syntax=docker/dockerfile:1',
+        'FROM alpine',
+        '  # an indented comment',
+        'RUN echo "#1 is not a comment"',
+      ),
     );
     expect(parsed.stages[0]?.from.line).toBe(2);
-    expect(parsed.stages[0]?.instructions).toEqual([{ line: 4, keyword: 'RUN', args: 'echo "#1 is not a comment"' }]);
+    expect(parsed.stages[0]?.instructions).toEqual([
+      { line: 4, keyword: 'RUN', args: 'echo "#1 is not a comment"' },
+    ]);
   });
 
   it('joins continuation lines, keeping the text around them as it is', () => {
-    const parsed = parseDockerfile(dockerfile('FROM alpine', 'RUN apk add --no-cache \\', '    curl \\', '    git'));
+    const parsed = parseDockerfile(
+      dockerfile('FROM alpine', 'RUN apk add --no-cache \\', '    curl \\', '    git'),
+    );
     expect(parsed.stages[0]?.instructions).toEqual([
       { line: 2, keyword: 'RUN', args: 'apk add --no-cache ' + '    curl ' + '    git' },
     ]);
@@ -39,7 +50,14 @@ describe('1. parseDockerfile', () => {
 
   it('skips comments and blank lines inside a continuation, and allows spaces after the backslash', () => {
     const parsed = parseDockerfile(
-      dockerfile('FROM alpine', 'RUN echo one \\  ', '# a comment in the middle', '', '  two', 'RUN echo last \\'),
+      dockerfile(
+        'FROM alpine',
+        'RUN echo one \\  ',
+        '# a comment in the middle',
+        '',
+        '  two',
+        'RUN echo last \\',
+      ),
     );
     expect(parsed.stages[0]?.instructions).toEqual([
       { line: 2, keyword: 'RUN', args: 'echo one ' + '  two' },
@@ -49,7 +67,9 @@ describe('1. parseDockerfile', () => {
 
   it('handles CRLF line endings', () => {
     const parsed = parseDockerfile('FROM alpine\r\nRUN echo hi \\\r\n  there\r\n');
-    expect(parsed.stages[0]?.instructions).toEqual([{ line: 2, keyword: 'RUN', args: 'echo hi ' + '  there' }]);
+    expect(parsed.stages[0]?.instructions).toEqual([
+      { line: 2, keyword: 'RUN', args: 'echo hi ' + '  there' },
+    ]);
   });
 
   it('groups instructions into stages, with lower-cased names and global args', () => {
@@ -69,18 +89,30 @@ describe('1. parseDockerfile', () => {
       { index: 1, name: 'runtime', base: 'deps' },
       { index: 2, name: undefined, base: 'scratch' },
     ]);
-    expect(parsed.stages[1]?.from).toEqual({ line: 4, keyword: 'FROM', args: '--platform=linux/arm64 deps as runtime' });
-    expect(parsed.stages[1]?.instructions).toEqual([{ line: 5, keyword: 'CMD', args: '["node", "src/main.ts"]' }]);
+    expect(parsed.stages[1]?.from).toEqual({
+      line: 4,
+      keyword: 'FROM',
+      args: '--platform=linux/arm64 deps as runtime',
+    });
+    expect(parsed.stages[1]?.instructions).toEqual([
+      { line: 5, keyword: 'CMD', args: '["node", "src/main.ts"]' },
+    ]);
     expect(parsed.stages[2]?.instructions).toEqual([]);
   });
 
   it('rejects an unknown instruction, naming the line', () => {
-    expect(parseDockerfile(dockerfile('FROM alpine', 'RUN npm ci')).stages, 'valid input parses').toHaveLength(1);
+    expect(
+      parseDockerfile(dockerfile('FROM alpine', 'RUN npm ci')).stages,
+      'valid input parses',
+    ).toHaveLength(1);
     expect(() => parseDockerfile(dockerfile('FROM alpine', 'RUNN npm ci'))).toThrow(/line 2/);
   });
 
   it('rejects instructions before the first FROM, except ARG', () => {
-    expect(parseDockerfile(dockerfile('ARG A=1', 'FROM alpine')).globalArgs, 'ARG first is fine').toHaveLength(1);
+    expect(
+      parseDockerfile(dockerfile('ARG A=1', 'FROM alpine')).globalArgs,
+      'ARG first is fine',
+    ).toHaveLength(1);
     expect(() => parseDockerfile(dockerfile('RUN echo hi', 'FROM alpine'))).toThrow();
   });
 });
@@ -94,14 +126,21 @@ describe('1. splitFlags and execForm', () => {
       ],
       rest: '/app/node_modules ./node_modules',
     });
-    expect(splitFlags('--mount=type=secret,id=npmrc,target=/root/.npmrc --mount=type=cache,target=/root/.npm npm ci')).toEqual({
+    expect(
+      splitFlags(
+        '--mount=type=secret,id=npmrc,target=/root/.npmrc --mount=type=cache,target=/root/.npm npm ci',
+      ),
+    ).toEqual({
       flags: [
         { name: 'mount', value: 'type=secret,id=npmrc,target=/root/.npmrc' },
         { name: 'mount', value: 'type=cache,target=/root/.npm' },
       ],
       rest: 'npm ci',
     });
-    expect(splitFlags('--link src ./src')).toEqual({ flags: [{ name: 'link', value: '' }], rest: 'src ./src' });
+    expect(splitFlags('--link src ./src')).toEqual({
+      flags: [{ name: 'link', value: '' }],
+      rest: 'src ./src',
+    });
   });
 
   it('only treats flags at the start as flags', () => {

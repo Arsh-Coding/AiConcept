@@ -142,7 +142,8 @@ export function simulate(saga: OrderSaga, scenario: Scenario): Trace {
   const payments = (command: SagaCommand): SagaInput => {
     switch (command) {
       case 'payments.authorize':
-        if (world.payment === 'authorized' || world.payment === 'captured') return { type: 'payment.authorized' };
+        if (world.payment === 'authorized' || world.payment === 'captured')
+          return { type: 'payment.authorized' };
         if (world.payment !== 'none') return failed('provider_error');
         if (scenario.authorize === 'decline') return failed('card_declined');
         if (scenario.authorize === 'error') return failed('provider_error');

@@ -27,7 +27,12 @@ export interface FakeProvider extends LlmProvider {
   readonly aborted: number;
 }
 
-export function usage(inputTokens: number, outputTokens: number, cachedInputTokens = 0, cacheWriteTokens = 0): Usage {
+export function usage(
+  inputTokens: number,
+  outputTokens: number,
+  cachedInputTokens = 0,
+  cacheWriteTokens = 0,
+): Usage {
   return { inputTokens, cachedInputTokens, cacheWriteTokens, outputTokens };
 }
 
@@ -77,7 +82,12 @@ function waitForAbort(signal: AbortSignal): Promise<never> {
   });
 }
 
-export function createFakeProvider(time: FakeTime, name: string, model: string, steps: readonly Step[]): FakeProvider {
+export function createFakeProvider(
+  time: FakeTime,
+  name: string,
+  model: string,
+  steps: readonly Step[],
+): FakeProvider {
   const requests: GenerateRequest[] = [];
   let aborted = 0;
 

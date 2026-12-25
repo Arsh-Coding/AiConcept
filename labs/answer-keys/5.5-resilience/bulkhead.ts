@@ -22,7 +22,8 @@ export function createBulkhead(options: BulkheadOptions): Bulkhead {
   if (!Number.isInteger(maxConcurrent) || maxConcurrent < 1) {
     throw new RangeError(`maxConcurrent must be an integer >= 1, got ${maxConcurrent}`);
   }
-  if (!Number.isInteger(maxQueue) || maxQueue < 0) throw new RangeError(`maxQueue must be an integer >= 0, got ${maxQueue}`);
+  if (!Number.isInteger(maxQueue) || maxQueue < 0)
+    throw new RangeError(`maxQueue must be an integer >= 0, got ${maxQueue}`);
 
   let active = 0;
   const queue: Waiter[] = [];

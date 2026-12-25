@@ -8,7 +8,11 @@ const burstAt = (limiter: ReturnType<typeof createLimitReq>, count: number, nowM
   Array.from({ length: count }, () => limiter.check(key, nowMs));
 
 const passed = (excess: number): LimitReqDecision => ({ status: 'PASSED', excess });
-const delayed = (excess: number, delayMs: number): LimitReqDecision => ({ status: 'DELAYED', excess, delayMs });
+const delayed = (excess: number, delayMs: number): LimitReqDecision => ({
+  status: 'DELAYED',
+  excess,
+  delayMs,
+});
 const rejected = (excess: number): LimitReqDecision => ({ status: 'REJECTED', excess });
 
 // The first three tests replay bursts sent to nginx 1.30.9; its log showed the same statuses and
@@ -108,7 +112,9 @@ describe('2. createLimitReq: the state over time', () => {
   });
 
   it('rejects invalid options', () => {
-    expect(createLimitReq({ rate: 10, burst: 0, delay: 0 }).check(IP, 0), 'valid options work').toEqual(passed(0));
+    expect(createLimitReq({ rate: 10, burst: 0, delay: 0 }).check(IP, 0), 'valid options work').toEqual(
+      passed(0),
+    );
     expect(() => createLimitReq({ rate: 0 })).toThrow(RangeError);
     expect(() => createLimitReq({ rate: -1 })).toThrow(RangeError);
     expect(() => createLimitReq({ rate: 1, burst: 1.5 })).toThrow(RangeError);

@@ -15,7 +15,9 @@ export interface StreamResult {
   readonly usage: Usage | undefined;
 }
 
-export async function* parseSse(chunks: AsyncIterable<Uint8Array>): AsyncGenerator<SseEvent, void, undefined> {
+export async function* parseSse(
+  chunks: AsyncIterable<Uint8Array>,
+): AsyncGenerator<SseEvent, void, undefined> {
   // One decoder for the whole stream: with { stream: true } it keeps the first bytes of a
   // character split across chunks until the rest arrives. It also strips a leading BOM.
   const decoder = new TextDecoder('utf-8');
@@ -106,7 +108,9 @@ const Finished = z.object({
     incomplete_details: z.object({ reason: z.string() }).nullish(),
   }),
 });
-const Failed = z.object({ response: z.object({ error: z.object({ code: z.string(), message: z.string() }) }) });
+const Failed = z.object({
+  response: z.object({ error: z.object({ code: z.string(), message: z.string() }) }),
+});
 const ErrorEvent = z.object({ code: z.string().nullish(), message: z.string() });
 
 /** Provider data is untrusted input: parse it, then check its shape. */
@@ -118,7 +122,8 @@ function parse<T>(schema: z.ZodType<T>, event: SseEvent): T {
     throw new StreamError('invalid_json', `The ${event.event} event's data isn't JSON`);
   }
   const result = schema.safeParse(json);
-  if (!result.success) throw new StreamError('invalid_event', `Unexpected ${event.event} event: ${result.error.message}`);
+  if (!result.success)
+    throw new StreamError('invalid_event', `Unexpected ${event.event} event: ${result.error.message}`);
   return result.data;
 }
 
@@ -145,7 +150,8 @@ export async function collectText(
   for await (const event of events) {
     if (event.event === 'message') {
       // Chat Completions format: data-only events, terminated by a literal [DONE].
-      if (event.data === '[DONE]') return cutAtLength ? result('incomplete', 'length') : result('completed', undefined);
+      if (event.data === '[DONE]')
+        return cutAtLength ? result('incomplete', 'length') : result('completed', undefined);
       const chunk = parse(ChatChunk, event);
       if (chunk.error) throw new StreamError(chunk.error.code ?? 'error', chunk.error.message);
       const choice = chunk.choices?.[0];

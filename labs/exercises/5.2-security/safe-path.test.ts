@@ -43,12 +43,15 @@ describe('2. resolveInside', () => {
     expect(resolveInside(ROOT, requested)).toEqual({ ok: false, reason: 'traversal' });
   });
 
-  it.each(['/etc/passwd', '/srv/shop/images/tee.png', '//server/share/file', 'C:/Windows/win.ini', 'c:secret.txt'])(
-    'reports %j as absolute',
-    (requested) => {
-      expect(resolveInside(ROOT, requested)).toEqual({ ok: false, reason: 'absolute' });
-    },
-  );
+  it.each([
+    '/etc/passwd',
+    '/srv/shop/images/tee.png',
+    '//server/share/file',
+    'C:/Windows/win.ini',
+    'c:secret.txt',
+  ])('reports %j as absolute', (requested) => {
+    expect(resolveInside(ROOT, requested)).toEqual({ ok: false, reason: 'absolute' });
+  });
 
   it.each([
     ['empty', ''],

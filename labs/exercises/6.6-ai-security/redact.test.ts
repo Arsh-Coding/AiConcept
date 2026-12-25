@@ -5,7 +5,7 @@ import { luhnValid, redact, type SecretKind } from '#impl/6.6-ai-security/redact
 // Fake credentials in the documented formats. None of them works anywhere.
 // They're joined from pieces at runtime so no complete key-shaped string sits in the source:
 // secret scanners (GitHub push protection, gitleaks) would otherwise block pushes of this file.
-// `T3BlbkFJ` is the marker OpenAI puts inside its keys, and the scanners look for it.
+// OPENAI_MARKER is the fixed fragment OpenAI puts inside its keys, which the scanners look for.
 const fake = (...parts: readonly string[]): string => parts.join('');
 const OPENAI_MARKER = fake('T3Blb', 'kFJ');
 const GHP = fake('ghp', '_', 'aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789');
@@ -15,7 +15,13 @@ const PAT = fake(
   '11ABCDEFG0123456789abcd_EfGhIjKlMnOpQrStUvWxYz0123456789aBcDeFgHiJkLmNoPqRsTuVw',
 );
 const GHS_JWT = 'ghs_1234567_eyJhbGciOiJSUzI1NiJ9.eyJpc3MiOiIxMjM0NTY3In0.c2lnbmF0dXJlLWJ5dGVz';
-const OPENAI_PROJECT = fake('sk-', 'proj-', 'Ab3dEf6hIj9kLm2nOp5qRs8tUv1wXy4z_-', OPENAI_MARKER, '0aB1cD2eF3');
+const OPENAI_PROJECT = fake(
+  'sk-',
+  'proj-',
+  'Ab3dEf6hIj9kLm2nOp5qRs8tUv1wXy4z_-',
+  OPENAI_MARKER,
+  '0aB1cD2eF3',
+);
 const OPENAI_LEGACY = fake('sk-', 'AbCdEfGhIjKlMnOpQrSt', OPENAI_MARKER, 'UvWxYz0123456789abcd');
 const AWS_KEY = 'AKIAIOSFODNN7EXAMPLE';
 const AWS_TEMP = 'ASIAY34FZKBOKMUTVV7A';

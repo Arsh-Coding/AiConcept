@@ -1,0 +1,6 @@
+{
+  // Lab 6.3: type-checks your exercise files and the tests together.
+  "extends": "../../../tsconfig.json",
+  "include": ["./**/*.ts"],
+  "exclude": []
+}

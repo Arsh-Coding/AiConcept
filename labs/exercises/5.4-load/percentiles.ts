@@ -47,7 +47,11 @@ export interface Summary extends MergeableStats {
   readonly p99: number;
 }
 
-export function percentile(samples: readonly number[], p: number, method: PercentileMethod = 'linear'): number {
+export function percentile(
+  samples: readonly number[],
+  p: number,
+  method: PercentileMethod = 'linear',
+): number {
   return todo('5.4', 'percentile', samples, p, method);
 }
 

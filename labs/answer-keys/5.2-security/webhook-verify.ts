@@ -46,7 +46,12 @@ function parseHeader(header: string): { timestamp: number; signatures: string[] 
     // Other keys (a future v2) are ignored.
   }
   const [timestamp] = timestamps;
-  if (timestamps.length !== 1 || timestamp === undefined || !/^\d{1,12}$/.test(timestamp) || signatures.length === 0) {
+  if (
+    timestamps.length !== 1 ||
+    timestamp === undefined ||
+    !/^\d{1,12}$/.test(timestamp) ||
+    signatures.length === 0
+  ) {
     return undefined;
   }
   return { timestamp: Number(timestamp), signatures };

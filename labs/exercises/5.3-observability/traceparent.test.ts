@@ -31,8 +31,16 @@ function thrownBy(run: () => unknown): unknown {
 
 describe('1. parseTraceparent', () => {
   it('parses the examples from the specification', () => {
-    expect(parseTraceparent(`00-${TRACE}-${PARENT}-01`)).toEqual({ traceId: TRACE, parentId: PARENT, sampled: true });
-    expect(parseTraceparent(`00-${TRACE}-${PARENT}-00`)).toEqual({ traceId: TRACE, parentId: PARENT, sampled: false });
+    expect(parseTraceparent(`00-${TRACE}-${PARENT}-01`)).toEqual({
+      traceId: TRACE,
+      parentId: PARENT,
+      sampled: true,
+    });
+    expect(parseTraceparent(`00-${TRACE}-${PARENT}-00`)).toEqual({
+      traceId: TRACE,
+      parentId: PARENT,
+      sampled: false,
+    });
   });
 
   it.each([
@@ -47,7 +55,11 @@ describe('1. parseTraceparent', () => {
   });
 
   it('trims spaces and tabs around the value', () => {
-    expect(parseTraceparent(` \t00-${TRACE}-${PARENT}-01 `)).toEqual({ traceId: TRACE, parentId: PARENT, sampled: true });
+    expect(parseTraceparent(` \t00-${TRACE}-${PARENT}-01 `)).toEqual({
+      traceId: TRACE,
+      parentId: PARENT,
+      sampled: true,
+    });
   });
 
   it.each([
@@ -87,8 +99,12 @@ describe('1. parseTraceparent', () => {
 
 describe('1. formatTraceparent', () => {
   it('writes version 00 and the sampled flag', () => {
-    expect(formatTraceparent({ traceId: TRACE, parentId: PARENT, sampled: true })).toBe(`00-${TRACE}-${PARENT}-01`);
-    expect(formatTraceparent({ traceId: TRACE, parentId: PARENT, sampled: false })).toBe(`00-${TRACE}-${PARENT}-00`);
+    expect(formatTraceparent({ traceId: TRACE, parentId: PARENT, sampled: true })).toBe(
+      `00-${TRACE}-${PARENT}-01`,
+    );
+    expect(formatTraceparent({ traceId: TRACE, parentId: PARENT, sampled: false })).toBe(
+      `00-${TRACE}-${PARENT}-00`,
+    );
   });
 
   it('answers a higher version with version 00, dropping unknown flags and fields', () => {
@@ -125,18 +141,29 @@ describe('1. newSpanContext', () => {
   });
 
   it('starts a new trace without a parent, sampled as decided for new traces', () => {
-    const random = scripted({ 16: ['0af7651916cd43dd8448eb211c80319c', 'a'.repeat(32)], 8: [SPAN, 'c'.repeat(16)] });
+    const random = scripted({
+      16: ['0af7651916cd43dd8448eb211c80319c', 'a'.repeat(32)],
+      8: [SPAN, 'c'.repeat(16)],
+    });
     expect(newSpanContext(undefined, random, true)).toEqual({
       traceId: '0af7651916cd43dd8448eb211c80319c',
       parentId: SPAN,
       sampled: true,
     });
-    expect(newSpanContext(undefined, random, false)).toEqual({ traceId: 'a'.repeat(32), parentId: 'c'.repeat(16), sampled: false });
+    expect(newSpanContext(undefined, random, false)).toEqual({
+      traceId: 'a'.repeat(32),
+      parentId: 'c'.repeat(16),
+      sampled: false,
+    });
   });
 
   it('draws again when the random source returns an all-zero ID', () => {
     const random = scripted({ 16: ['0'.repeat(32), TRACE], 8: ['0'.repeat(16), SPAN] });
-    expect(newSpanContext(undefined, random, true)).toEqual({ traceId: TRACE, parentId: SPAN, sampled: true });
+    expect(newSpanContext(undefined, random, true)).toEqual({
+      traceId: TRACE,
+      parentId: SPAN,
+      sampled: true,
+    });
   });
 
   it('asks for 16 bytes for a trace ID and 8 for a span ID', () => {

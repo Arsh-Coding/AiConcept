@@ -127,9 +127,9 @@ describe('1. server-requested delay', () => {
     expect(serverDelayMs({ 'retry-after': 'later, maybe' }, START)).toBeUndefined();
     expect(serverDelayMs({ 'retry-after': '-3' }, START)).toBeUndefined();
     // Reset headers say when a limit resets, not when to retry.
-    expect(serverDelayMs({ 'x-ratelimit-reset-requests': '1s', 'x-ratelimit-reset-tokens': '6m0s' }, START)).toBe(
-      undefined,
-    );
+    expect(
+      serverDelayMs({ 'x-ratelimit-reset-requests': '1s', 'x-ratelimit-reset-tokens': '6m0s' }, START),
+    ).toBe(undefined);
   });
 });
 
@@ -155,12 +155,24 @@ describe('1. error classification', () => {
     ['401 invalid key', error(401), 'fallback'],
     ['403 region not supported', error(403), 'fallback'],
     ['404 model not found', error(404, 'model_not_found'), 'fallback'],
-    ['503 with x-should-retry: false', error(503, 'server_is_overloaded', { 'x-should-retry': 'false' }), 'fallback'],
+    [
+      '503 with x-should-retry: false',
+      error(503, 'server_is_overloaded', { 'x-should-retry': 'false' }),
+      'fallback',
+    ],
     ['400 context too long', error(400, 'context_length_exceeded'), 'fatal'],
-    ['400 even with x-should-retry: true', error(400, 'invalid_json_schema', { 'x-should-retry': 'true' }), 'fatal'],
+    [
+      '400 even with x-should-retry: true',
+      error(400, 'invalid_json_schema', { 'x-should-retry': 'true' }),
+      'fatal',
+    ],
     ['413 payload too large', error(413), 'fatal'],
     ['422 unprocessable', error(422), 'fatal'],
-    ['a TypeError from a bug', new TypeError("Cannot read properties of undefined (reading 'text')"), 'fatal'],
+    [
+      'a TypeError from a bug',
+      new TypeError("Cannot read properties of undefined (reading 'text')"),
+      'fatal',
+    ],
   ];
 
   it.each(cases)('%s is %s', (_name, failure, expected) => {
@@ -262,7 +274,12 @@ describe('1. client', () => {
       gemini: [respond('from gemini', { usage: usage(1_000, 100) })],
     });
     const result = await time.run(client.generate(REQUEST));
-    expect(result).toMatchObject({ text: 'from gemini', provider: 'gemini', model: 'gemini-helium', attempts: 4 });
+    expect(result).toMatchObject({
+      text: 'from gemini',
+      provider: 'gemini',
+      model: 'gemini-helium',
+      attempts: 4,
+    });
     // 1,000 input × $1.50 + 100 output × $7.50, per million tokens.
     expect(result.costMicroUsd).toBe(2_250);
     expect(elapsed(), 'no wait after the last attempt on openai').toBe(1_500);

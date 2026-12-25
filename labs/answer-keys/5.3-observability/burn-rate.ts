@@ -1,5 +1,9 @@
 /** Reference solution for lab 5.3-observability, exercise 4. */
-import { SLO_PERIOD_MINUTES, WORKBOOK_RULES, type BurnRateRule } from '../../exercises/5.3-observability/workbook.ts';
+import {
+  SLO_PERIOD_MINUTES,
+  WORKBOOK_RULES,
+  type BurnRateRule,
+} from '../../exercises/5.3-observability/workbook.ts';
 
 export interface MinuteCounts {
   readonly minute: number;
@@ -33,8 +37,10 @@ export interface SloEvaluation {
 const MINUTE_MS = 60_000;
 
 export function burnRate(objective: number, total: number, bad: number): number {
-  if (!(objective > 0 && objective < 1)) throw new RangeError(`The objective must be between 0 and 1, got ${objective}`);
-  if (!(total >= 0 && bad >= 0 && bad <= total)) throw new RangeError(`Invalid counts: ${bad} bad of ${total}`);
+  if (!(objective > 0 && objective < 1))
+    throw new RangeError(`The objective must be between 0 and 1, got ${objective}`);
+  if (!(total >= 0 && bad >= 0 && bad <= total))
+    throw new RangeError(`Invalid counts: ${bad} bad of ${total}`);
   if (total === 0) return 0;
   // How many times faster than "exactly on budget" the errors arrive.
   return bad / total / (1 - objective);
@@ -64,7 +70,8 @@ export function evaluateSlo(options: SloOptions): SloEvaluation {
     const long = window(rule.longWindowMinutes);
     const short = window(rule.shortWindowMinutes);
     // Long window: enough budget is gone to matter. Short window: it's still going on.
-    const firing = long.total >= minRequests && long.burnRate > rule.burnRate && short.burnRate > rule.burnRate;
+    const firing =
+      long.total >= minRequests && long.burnRate > rule.burnRate && short.burnRate > rule.burnRate;
     return { rule, longBurnRate: long.burnRate, shortBurnRate: short.burnRate, firing };
   });
 

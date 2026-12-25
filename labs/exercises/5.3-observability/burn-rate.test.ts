@@ -79,7 +79,11 @@ describe('4. evaluateSlo', () => {
 
   it('stops paging once the short windows are clean, though the long windows still remember', () => {
     // A 10-minute outage that ended 40 minutes ago.
-    const minutes = [...traffic(4 * DAY, 51, 1000, 0), ...traffic(50, 41, 1000, 1000), ...traffic(40, 1, 1000, 0)];
+    const minutes = [
+      ...traffic(4 * DAY, 51, 1000, 0),
+      ...traffic(50, 41, 1000, 1000),
+      ...traffic(40, 1, 1000, 0),
+    ];
     const result = evaluateSlo({ objective: OBJECTIVE, now: NOW, minutes });
     expect(result.page).toBe(false);
     expect(result.rules[0]?.longBurnRate).toBeGreaterThan(14.4);
@@ -105,7 +109,8 @@ describe('4. evaluateSlo', () => {
   it('reports nothing burning and the whole budget left when there is no traffic', () => {
     const result = evaluateSlo({ objective: OBJECTIVE, now: NOW, minutes: [] });
     expect(result).toMatchObject({ page: false, ticket: false, budgetRemaining: 1 });
-    for (const rule of result.rules) expect([rule.longBurnRate, rule.shortBurnRate, rule.firing]).toEqual([0, 0, false]);
+    for (const rule of result.rules)
+      expect([rule.longBurnRate, rule.shortBurnRate, rule.firing]).toEqual([0, 0, false]);
   });
 
   it('can ignore windows with too few requests to mean anything', () => {
@@ -142,12 +147,19 @@ describe('4. evaluateSlo', () => {
 
   it('goes negative once the SLO is broken over the period', () => {
     // 0.5% errors for the whole (one-day) period: five times the budget.
-    const result = evaluateSlo({ objective: OBJECTIVE, now: NOW, minutes: traffic(DAY, 1, 1000, 5), periodMinutes: DAY });
+    const result = evaluateSlo({
+      objective: OBJECTIVE,
+      now: NOW,
+      minutes: traffic(DAY, 1, 1000, 5),
+      periodMinutes: DAY,
+    });
     expect(result.budgetRemaining).toBeCloseTo(-4, 6);
   });
 
   it('uses the rules it is given', () => {
-    const rules = [{ severity: 'ticket' as const, longWindowMinutes: 10, shortWindowMinutes: 1, burnRate: 2 }];
+    const rules = [
+      { severity: 'ticket' as const, longWindowMinutes: 10, shortWindowMinutes: 1, burnRate: 2 },
+    ];
     const result = evaluateSlo({ objective: 0.99, now: NOW, minutes: traffic(10, 1, 100, 5), rules });
     expect(result.rules).toHaveLength(1);
     expect(result.rules[0]).toMatchObject({ rule: rules[0], firing: true });
@@ -159,7 +171,13 @@ describe('4. evaluateSlo', () => {
 
   it('rejects counts with more bad requests than requests', () => {
     expect(
-      thrownBy(() => evaluateSlo({ objective: OBJECTIVE, now: NOW, minutes: [{ minute: NOW - MINUTE, total: 1, bad: 2 }] })),
+      thrownBy(() =>
+        evaluateSlo({
+          objective: OBJECTIVE,
+          now: NOW,
+          minutes: [{ minute: NOW - MINUTE, total: 1, bad: 2 }],
+        }),
+      ),
     ).toBeInstanceOf(RangeError);
   });
 });

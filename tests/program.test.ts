@@ -100,7 +100,9 @@ describe('checkpoint lists', () => {
   it('every checkpoint in phases 0 to 7 is ready', () => {
     const ready = readyCheckpoints().map((row) => row.id);
     const expected = roadmapIds().filter((id) => id !== 'G1');
-    expect(expected).toEqual(expect.arrayContaining(['0.1', '1.12', '2.1', '3.6', '4.8', '5.6', '6.7', '7.5']));
+    expect(expected).toEqual(
+      expect.arrayContaining(['0.1', '1.12', '2.1', '3.6', '4.8', '5.6', '6.7', '7.5']),
+    );
     expect(ready).toEqual(expected);
   });
 });

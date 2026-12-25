@@ -85,7 +85,10 @@ describe('2. retry', () => {
 
   it('caps the delay at maxDelayMs', async () => {
     const time = createFakeTime();
-    const fakePay = dependency(time, Array.from({ length: 5 }, () => new HttpError(503)));
+    const fakePay = dependency(
+      time,
+      Array.from({ length: 5 }, () => new HttpError(503)),
+    );
     const deps = { timers: time, random: always(0.5) };
     const options = { ...OPTIONS, maxAttempts: 6, maxDelayMs: 300 };
     await expect(time.run(retry(deps, fakePay.call, options))).resolves.toBe('ok');
@@ -179,7 +182,9 @@ describe('2. retry', () => {
       { ...OPTIONS, maxDelayMs: Number.NaN },
     ];
     for (const options of invalid) {
-      await expect(retry(deps, fakePay.call, options), JSON.stringify(options)).rejects.toBeInstanceOf(RangeError);
+      await expect(retry(deps, fakePay.call, options), JSON.stringify(options)).rejects.toBeInstanceOf(
+        RangeError,
+      );
     }
     expect(fakePay.attempts).toHaveLength(0);
   });
@@ -229,7 +234,10 @@ describe('2. retry budget', () => {
       { ...valid, minRetries: 1.5 },
       { ...valid, windowMs: 0 },
     ]) {
-      expect(thrown(() => createRetryBudget(time, options)), JSON.stringify(options)).toBeInstanceOf(RangeError);
+      expect(
+        thrown(() => createRetryBudget(time, options)),
+        JSON.stringify(options),
+      ).toBeInstanceOf(RangeError);
     }
   });
 

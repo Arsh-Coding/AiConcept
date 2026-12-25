@@ -106,7 +106,10 @@ function createParser() {
     const transferEncoding = parsed.headers.get('transfer-encoding');
     const lengths = parsed.headers.get('content-length');
     if (transferEncoding !== undefined) {
-      const codings = transferEncoding.join(',').split(',').map((coding) => coding.trim().toLowerCase());
+      const codings = transferEncoding
+        .join(',')
+        .split(',')
+        .map((coding) => coding.trim().toLowerCase());
       framing = codings[codings.length - 1] === 'chunked' ? 'chunked' : 'close';
       return undefined;
     }
@@ -156,7 +159,8 @@ function createParser() {
         chunkState = remaining === 0 ? 'trailers' : 'data';
       } else if (chunkState === 'data') {
         if (buffer.length < remaining + 2) return undefined; // wait for the data and its CRLF
-        if (!buffer.subarray(remaining, remaining + 2).equals(CRLF)) throw new Malformed('chunk data without CRLF');
+        if (!buffer.subarray(remaining, remaining + 2).equals(CRLF))
+          throw new Malformed('chunk data without CRLF');
         bodyParts.push(buffer.subarray(0, remaining));
         buffer = buffer.subarray(remaining + 2);
         chunkState = 'size';
@@ -188,7 +192,8 @@ export function httpGet(url: string, options: GetOptions = {}): Promise<RawRespo
     const extra = Object.entries(options.headers ?? {});
     for (const [name, value] of extra) {
       // A CR or LF in a value would let the caller inject headers or a whole second request.
-      if (!TOKEN.test(name) || /[\r\n]/.test(value)) throw new TypeError(`Invalid header ${JSON.stringify(name)}`);
+      if (!TOKEN.test(name) || /[\r\n]/.test(value))
+        throw new TypeError(`Invalid header ${JSON.stringify(name)}`);
     }
 
     const request = [

@@ -36,7 +36,9 @@ export function parseTraceparent(value: string | undefined): TraceContext | unde
 
 export function formatTraceparent(context: TraceContext): string {
   if (!isId(context.traceId, 32) || !isId(context.parentId, 16)) {
-    throw new TypeError('Invalid trace context: IDs must be lowercase hex of the right length and not all zeros');
+    throw new TypeError(
+      'Invalid trace context: IDs must be lowercase hex of the right length and not all zeros',
+    );
   }
   return `00-${context.traceId}-${context.parentId}-${context.sampled ? '01' : '00'}`;
 }

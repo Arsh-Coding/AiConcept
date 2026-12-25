@@ -35,7 +35,8 @@ const DOCKERIGNORE = ['.git', 'node_modules', '.env', 'coverage', '**/*.md'];
 const plan = (overrides: Partial<RebuildInput> = {}) =>
   planRebuild({ dockerfile: SAAS, dockerignore: DOCKERIGNORE, changedFiles: [], ...overrides });
 
-const range = (from: number, to: number): number[] => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+const range = (from: number, to: number): number[] =>
+  Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
 describe('3. planRebuild: one stage at a time', () => {
   it('rebuilds nothing when nothing changed, and skips stages the target does not use', () => {
@@ -51,7 +52,10 @@ describe('3. planRebuild: one stage at a time', () => {
 
   it('never lets files excluded by .dockerignore invalidate a step', () => {
     const ignoredOnly = ['README.md', 'docs/notes.md', '.git/HEAD', 'node_modules/x/index.js', '.env'];
-    expect(plan({ target: 'test', changedFiles: ignoredOnly })).toEqual({ stages: ['base', 'test'], rebuild: [] });
+    expect(plan({ target: 'test', changedFiles: ignoredOnly })).toEqual({
+      stages: ['base', 'test'],
+      rebuild: [],
+    });
     expect(plan({ target: 'test', changedFiles: ['tests/app.test.ts'] }).rebuild).toEqual([12, 13]);
   });
 
@@ -63,7 +67,8 @@ describe('3. planRebuild: one stage at a time', () => {
       'RUN npm ci --omit=dev', // 4
       'COPY src ./src', // 5
     );
-    const rebuild = (changedFiles: string[]) => planRebuild({ dockerfile: text, dockerignore: [], changedFiles }).rebuild;
+    const rebuild = (changedFiles: string[]) =>
+      planRebuild({ dockerfile: text, dockerignore: [], changedFiles }).rebuild;
     expect(rebuild(['package.json'])).toEqual([3, 4, 5]);
     expect(rebuild(['src/db/migrate.ts'])).toEqual([5]);
     expect(rebuild(['scripts/seed.ts']), 'a file no COPY includes').toEqual([]);
@@ -108,7 +113,12 @@ describe('3. planRebuild: across stages', () => {
       rebuild: [3, 4, 6, 7, 8],
     });
     expect(
-      planRebuild({ dockerfile: text, dockerignore: [], changedFiles: [], updatedImages: ['ghcr.io/example/tools:1.2'] }),
+      planRebuild({
+        dockerfile: text,
+        dockerignore: [],
+        changedFiles: [],
+        updatedImages: ['ghcr.io/example/tools:1.2'],
+      }),
     ).toEqual({ stages: ['0', '1'], rebuild: [7, 8] });
   });
 
@@ -148,7 +158,9 @@ describe('3. planRebuild: build args', () => {
       'FROM base', // 4
       'COPY src ./src', // 5
     );
-    expect(planRebuild({ dockerfile: text, dockerignore: [], changedFiles: [], changedArgs: ['NODE_VERSION'] })).toEqual({
+    expect(
+      planRebuild({ dockerfile: text, dockerignore: [], changedFiles: [], changedArgs: ['NODE_VERSION'] }),
+    ).toEqual({
       stages: ['base', '1'],
       rebuild: [3, 5],
     });

@@ -162,13 +162,19 @@ describe('4. bulkhead', () => {
       { maxConcurrent: 2, maxQueue: -1 },
       { maxConcurrent: 2, maxQueue: 0.5 },
     ]) {
-      expect(thrown(() => createBulkhead(options)), JSON.stringify(options)).toBeInstanceOf(RangeError);
+      expect(
+        thrown(() => createBulkhead(options)),
+        JSON.stringify(options),
+      ).toBeInstanceOf(RangeError);
     }
   });
 
   it('never runs more than maxConcurrent calls, starts them in arrival order, and rejects only when full', async () => {
     createBulkhead({ maxConcurrent: 1, maxQueue: 0 }); // fails here, readably, until the factory exists
-    const arrival = fc.record({ at: fc.integer({ min: 0, max: 100 }), durationMs: fc.integer({ min: 1, max: 40 }) });
+    const arrival = fc.record({
+      at: fc.integer({ min: 0, max: 100 }),
+      durationMs: fc.integer({ min: 1, max: 40 }),
+    });
     await fc.assert(
       fc.property(
         fc.integer({ min: 1, max: 4 }),

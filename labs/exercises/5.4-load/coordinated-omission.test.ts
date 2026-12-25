@@ -45,7 +45,9 @@ describe('2. coordinated omission correction', () => {
     expect(thrown(() => correctCoordinatedOmission([5], 0))).toBeInstanceOf(RangeError);
     expect(thrown(() => correctCoordinatedOmission([5], -10))).toBeInstanceOf(RangeError);
     expect(thrown(() => correctCoordinatedOmission([5], Number.NaN))).toBeInstanceOf(RangeError);
-    expect(thrown(() => correctCoordinatedOmission([5], Number.POSITIVE_INFINITY))).toBeInstanceOf(RangeError);
+    expect(thrown(() => correctCoordinatedOmission([5], Number.POSITIVE_INFINITY))).toBeInstanceOf(
+      RangeError,
+    );
     expect(thrown(() => correctCoordinatedOmission([5, -1], 10))).toBeInstanceOf(RangeError);
     expect(thrown(() => correctCoordinatedOmission([5, Number.NaN], 10))).toBeInstanceOf(RangeError);
   });

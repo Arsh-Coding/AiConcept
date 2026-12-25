@@ -120,7 +120,10 @@ describe('4. webhook signatures', () => {
   it('checks the signature before the timestamp', async () => {
     const { verifier } = setup();
     const forgedAndOld = `t=${START - 3600},v1=${'a'.repeat(64)}`;
-    await expect(verifier.verify(BODY, forgedAndOld)).resolves.toEqual({ ok: false, reason: 'bad-signature' });
+    await expect(verifier.verify(BODY, forgedAndOld)).resolves.toEqual({
+      ok: false,
+      reason: 'bad-signature',
+    });
   });
 
   it.each([
@@ -132,7 +135,10 @@ describe('4. webhook signatures', () => {
     ['JSON null', Buffer.from('null')],
   ])('rejects a signed body that is %s', async (_label, body) => {
     const { verifier } = setup();
-    await expect(verifier.verify(body, header(body, START))).resolves.toEqual({ ok: false, reason: 'invalid-body' });
+    await expect(verifier.verify(body, header(body, START))).resolves.toEqual({
+      ok: false,
+      reason: 'invalid-body',
+    });
   });
 });
 

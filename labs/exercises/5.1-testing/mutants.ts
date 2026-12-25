@@ -142,7 +142,10 @@ export const sagaMutants: readonly Mutant<OrderSaga>[] = [
     impl: {
       start: () => orderSaga.start(),
       handle(state, input) {
-        if ((state.status === 'cancelling' || state.status === 'cancelled') && input.type === 'payment.authorized') {
+        if (
+          (state.status === 'cancelling' || state.status === 'cancelled') &&
+          input.type === 'payment.authorized'
+        ) {
           return { state: moveTo(state, 'payment_authorized'), commands: ['payments.capture'], events: [] };
         }
         return orderSaga.handle(state, input);

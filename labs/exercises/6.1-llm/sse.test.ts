@@ -39,7 +39,9 @@ async function rejection(promise: Promise<unknown>): Promise<unknown> {
 
 // What an OpenAI-compatible Chat Completions stream sends (Ollama's /v1/chat/completions too).
 const CHAT: SseEvent[] = [
-  message('{"id":"c1","choices":[{"index":0,"delta":{"role":"assistant","content":""},"finish_reason":null}]}'),
+  message(
+    '{"id":"c1","choices":[{"index":0,"delta":{"role":"assistant","content":""},"finish_reason":null}]}',
+  ),
   message('{"id":"c1","choices":[{"index":0,"delta":{"content":"Disk "},"finish_reason":null}]}'),
   message('{"id":"c1","choices":[{"index":0,"delta":{"content":"full."},"finish_reason":null}]}'),
   message('{"id":"c1","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}'),
@@ -55,7 +57,12 @@ const responses = (type: string, data: Record<string, unknown>): SseEvent => ({
   id: '',
 });
 const delta = (text: string) =>
-  responses('response.output_text.delta', { item_id: 'msg_1', output_index: 0, content_index: 0, delta: text });
+  responses('response.output_text.delta', {
+    item_id: 'msg_1',
+    output_index: 0,
+    content_index: 0,
+    delta: text,
+  });
 
 // What the Responses API sends, trimmed to the fields that matter here.
 const RESPONSES: SseEvent[] = [
@@ -195,7 +202,10 @@ describe('2. assembling the answer', () => {
       message('{"choices":[{"index":0,"delta":{"content":"The root cause was"},"finish_reason":"length"}]}'),
       message('[DONE]'),
     ];
-    expect(await collectText(eventsOf(chatCut))).toMatchObject({ status: 'incomplete', incompleteReason: 'length' });
+    expect(await collectText(eventsOf(chatCut))).toMatchObject({
+      status: 'incomplete',
+      incompleteReason: 'length',
+    });
   });
 
   it('throws StreamInterruptedError with the partial text when the stream just stops', async () => {
@@ -208,7 +218,10 @@ describe('2. assembling the answer', () => {
 
   it('turns error events into a StreamError with the provider code', async () => {
     const failures: [SseEvent[], string][] = [
-      [[delta('Disk '), responses('error', { code: 'server_error', message: 'The server had an error' })], 'server_error'],
+      [
+        [delta('Disk '), responses('error', { code: 'server_error', message: 'The server had an error' })],
+        'server_error',
+      ],
       [
         [
           delta('Disk '),

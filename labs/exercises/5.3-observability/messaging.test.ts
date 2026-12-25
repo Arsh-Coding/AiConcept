@@ -83,9 +83,19 @@ describe('2. destinationName', () => {
     ['', 'notifications.events', undefined, 'notifications.events'],
     ['shop.events', '', undefined, 'shop.events'],
     ['', '', undefined, 'amq.default'],
-    ['shop.events', 'order.confirmed', 'notifications.events', 'shop.events:order.confirmed:notifications.events'],
+    [
+      'shop.events',
+      'order.confirmed',
+      'notifications.events',
+      'shop.events:order.confirmed:notifications.events',
+    ],
     ['', 'notifications.events', 'notifications.events', 'notifications.events'],
-    ['shop.dlx', 'notifications.events', 'notifications.events.dlq', 'shop.dlx:notifications.events:notifications.events.dlq'],
+    [
+      'shop.dlx',
+      'notifications.events',
+      'notifications.events.dlq',
+      'shop.dlx:notifications.events:notifications.events.dlq',
+    ],
     ['shop.commands', '', 'payments.commands', 'shop.commands:payments.commands'],
     ['', '', 'orders.events', 'orders.events'],
   ])('names exchange %j, routing key %j, queue %j as %j', (exchange, routingKey, queue, expected) => {
@@ -155,10 +165,15 @@ describe('2. traced publisher', () => {
     let pollSpanId = '';
     await tracing.tracer.startActiveSpan('relay poll', async (span) => {
       pollSpanId = span.spanContext().spanId;
-      await createTracedPublisher(tracing.tracer, fakeBroker().send)(confirmed({ parent: 'not-a-traceparent' }));
+      await createTracedPublisher(
+        tracing.tracer,
+        fakeBroker().send,
+      )(confirmed({ parent: 'not-a-traceparent' }));
       span.end();
     });
-    expect(only(tracing.spansNamed('publish shop.events:order.confirmed')).parentSpanContext?.spanId).toBe(pollSpanId);
+    expect(only(tracing.spansNamed('publish shop.events:order.confirmed')).parentSpanContext?.spanId).toBe(
+      pollSpanId,
+    );
   });
 
   it('calls send inside the producer span, and ends the span after send settles', async () => {
@@ -204,14 +219,18 @@ describe('2. traced publisher', () => {
     expect(retry.attributes['rabbitmq.destination.routing_key']).toBe('notifications.events');
     tracing.reset();
     await publish(confirmed({ exchange: 'shop.events', routingKey: '' }));
-    expect(only(tracing.spansNamed('publish shop.events')).attributes).not.toHaveProperty('rabbitmq.destination.routing_key');
+    expect(only(tracing.spansNamed('publish shop.events')).attributes).not.toHaveProperty(
+      'rabbitmq.destination.routing_key',
+    );
   });
 });
 
 describe('2. traced handler', () => {
   it('continues the trace: a CONSUMER child of the producer, linked to it', async () => {
     const { request, producer } = await publishOne();
-    await traceHandler(tracing.tracer, () => Promise.resolve())(deliveryOf(request, 'notifications.events', 7));
+    await traceHandler(tracing.tracer, () => Promise.resolve())(
+      deliveryOf(request, 'notifications.events', 7),
+    );
     const consumer = only(tracing.spansNamed('process shop.events:order.confirmed:notifications.events'));
     expect(consumer.kind).toBe(SpanKind.CONSUMER);
     expect(consumer.spanContext().traceId).toBe(producer.spanContext().traceId);
@@ -240,7 +259,9 @@ describe('2. traced handler', () => {
     })(deliveryOf(request));
     const consumer = only(tracing.spansNamed('process shop.events:order.confirmed:notifications.events'));
     expect(activeInHandler).toBe(consumer.spanContext().spanId);
-    expect(only(tracing.spansNamed('send email')).parentSpanContext?.spanId).toBe(consumer.spanContext().spanId);
+    expect(only(tracing.spansNamed('send email')).parentSpanContext?.spanId).toBe(
+      consumer.spanContext().spanId,
+    );
   });
 
   it('records a failing handler with ERROR status and error.type, and rethrows the same error', async () => {
@@ -249,7 +270,9 @@ describe('2. traced handler', () => {
       override name = 'NonRetryableError';
     }
     const failure = new NonRetryableError('customerEmail is missing');
-    await expect(traceHandler(tracing.tracer, () => Promise.reject(failure))(deliveryOf(request))).rejects.toBe(failure);
+    await expect(
+      traceHandler(tracing.tracer, () => Promise.reject(failure))(deliveryOf(request)),
+    ).rejects.toBe(failure);
     const consumer = only(tracing.spansNamed('process shop.events:order.confirmed:notifications.events'));
     expect(consumer.status).toEqual({ code: SpanStatusCode.ERROR, message: 'customerEmail is missing' });
     expect(consumer.attributes['error.type']).toBe('NonRetryableError');
@@ -264,7 +287,12 @@ describe('2. traced handler', () => {
     const delivery: Delivery = {
       queue: 'orders.events',
       content: BODY,
-      fields: { deliveryTag: 3, redelivered: true, exchange: 'shop.events', routingKey: 'payment.authorized' },
+      fields: {
+        deliveryTag: 3,
+        redelivered: true,
+        exchange: 'shop.events',
+        routingKey: 'payment.authorized',
+      },
       properties: headers === undefined ? {} : { headers },
     };
     await traceHandler(tracing.tracer, () => Promise.resolve())(delivery);
@@ -293,7 +321,12 @@ describe('2. traced handler', () => {
     const delivery: Delivery = {
       queue: 'payments.commands',
       content: BODY,
-      fields: { deliveryTag: 1, redelivered: false, exchange: 'shop.commands', routingKey: 'payments.capture' },
+      fields: {
+        deliveryTag: 1,
+        redelivered: false,
+        exchange: 'shop.commands',
+        routingKey: 'payments.capture',
+      },
       properties: { headers: { traceparent: unsampled } },
     };
     await traceHandler(tracing.tracer, async () => {

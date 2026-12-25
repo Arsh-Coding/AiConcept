@@ -30,7 +30,10 @@ function ipv6ToBigInt(text: string): bigint {
   const [left = '', right] = source.split('::');
   const head = left === '' ? [] : left.split(':');
   const tail = right === undefined || right === '' ? [] : right.split(':');
-  const groups = right === undefined ? head : [...head, ...Array<string>(8 - head.length - tail.length).fill('0'), ...tail];
+  const groups =
+    right === undefined
+      ? head
+      : [...head, ...Array<string>(8 - head.length - tail.length).fill('0'), ...tail];
   const value = groups.reduce((sum, group) => (sum << 16n) | BigInt(Number.parseInt(group, 16)), 0n);
   return embedded === undefined ? value : (value & ~0xffffffffn) | embedded;
 }
@@ -55,7 +58,8 @@ export function cidrContains(cidr: string, address: string): boolean {
   if (network === undefined || extra !== undefined) throw new Error(`Invalid CIDR ${JSON.stringify(cidr)}`);
   const bits = network.family === 4 ? 32 : 128;
   const prefix = prefixText === undefined ? bits : /^\d+$/.test(prefixText) ? Number(prefixText) : Number.NaN;
-  if (!Number.isInteger(prefix) || prefix < 0 || prefix > bits) throw new Error(`Invalid CIDR ${JSON.stringify(cidr)}`);
+  if (!Number.isInteger(prefix) || prefix < 0 || prefix > bits)
+    throw new Error(`Invalid CIDR ${JSON.stringify(cidr)}`);
 
   const ip = parseIp(address);
   if (ip?.family !== network.family) return false;
@@ -69,7 +73,8 @@ export function clientIp(
   xForwardedFor: string | readonly string[] | undefined,
   trust: ProxyTrust,
 ): string {
-  const header = xForwardedFor === undefined ? [] : typeof xForwardedFor === 'string' ? [xForwardedFor] : xForwardedFor;
+  const header =
+    xForwardedFor === undefined ? [] : typeof xForwardedFor === 'string' ? [xForwardedFor] : xForwardedFor;
   const entries = header
     .join(',')
     .split(',')

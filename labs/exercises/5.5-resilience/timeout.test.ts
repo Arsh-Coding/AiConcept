@@ -37,7 +37,9 @@ describe('1. timeout', () => {
   it('rejects with the same error when fn fails in time', async () => {
     const time = createFakeTime();
     const declined = new Error('card_declined');
-    await expect(withTimeout(time, () => Promise.reject(declined), { timeoutMs: 1_000 })).rejects.toBe(declined);
+    await expect(withTimeout(time, () => Promise.reject(declined), { timeoutMs: 1_000 })).rejects.toBe(
+      declined,
+    );
   });
 
   it('turns a synchronous throw from fn into a rejection', async () => {

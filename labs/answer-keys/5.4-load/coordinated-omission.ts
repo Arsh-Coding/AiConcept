@@ -17,14 +17,22 @@ export function correctCoordinatedOmission(samples: readonly number[], expectedI
     corrected.push(value);
     // The same loop as HdrHistogram's recordValueWithExpectedInterval: while the generator waited
     // `value` ms, the requests due every `expectedIntervalMs` would have waited a little less each.
-    for (let missing = value - expectedIntervalMs; missing >= expectedIntervalMs; missing -= expectedIntervalMs) {
+    for (
+      let missing = value - expectedIntervalMs;
+      missing >= expectedIntervalMs;
+      missing -= expectedIntervalMs
+    ) {
       corrected.push(missing);
     }
   }
   return corrected;
 }
 
-export function compareTail(samples: readonly number[], expectedIntervalMs: number, p: number): TailComparison {
+export function compareTail(
+  samples: readonly number[],
+  expectedIntervalMs: number,
+  p: number,
+): TailComparison {
   const corrected = correctCoordinatedOmission(samples, expectedIntervalMs);
   return {
     recorded: percentile(samples, p),

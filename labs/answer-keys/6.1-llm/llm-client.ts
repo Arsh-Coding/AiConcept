@@ -94,7 +94,8 @@ export function classifyError(error: unknown): ErrorKind {
   if (!(error instanceof LlmProviderError)) return 'fatal';
   const { status, code, headers } = error;
   // A bad request fails the same way everywhere: don't retry it, don't fall back.
-  if (status !== undefined && status >= 400 && status < 500 && !NOT_THE_REQUESTS_FAULT.has(status)) return 'fatal';
+  if (status !== undefined && status >= 400 && status < 500 && !NOT_THE_REQUESTS_FAULT.has(status))
+    return 'fatal';
   if (headers['x-should-retry'] === 'false') return 'fallback';
   // Out of money or quota: waiting won't fix it within this call, another provider might.
   if (status === 429 && code !== undefined && QUOTA_ERROR_CODES.has(code)) return 'fallback';
@@ -155,7 +156,13 @@ export function createLlmClient(options: LlmClientOptions): LlmClient {
             const response = await provider.generate(request, attemptSignal);
             const cost = costMicroUsd(response.usage, price);
             report('success', undefined, cost);
-            return { ...response, provider: provider.name, model: provider.model, attempts, costMicroUsd: cost };
+            return {
+              ...response,
+              provider: provider.name,
+              model: provider.model,
+              attempts,
+              costMicroUsd: cost,
+            };
           } catch (error) {
             const status = error instanceof LlmProviderError ? error.status : undefined;
             if (signal !== undefined && isAborted(signal)) {
@@ -169,7 +176,8 @@ export function createLlmClient(options: LlmClientOptions): LlmClient {
             if (kind === 'fatal') throw error;
             if (kind === 'fallback' || attempt === options.maxAttempts) break;
 
-            const fromServer = error instanceof LlmProviderError ? serverDelayMs(error.headers, timers.now()) : undefined;
+            const fromServer =
+              error instanceof LlmProviderError ? serverDelayMs(error.headers, timers.now()) : undefined;
             const wait = fromServer ?? backoffMs(attempt);
             // Waiting past the deadline can't produce an answer in time; another provider might.
             if (timers.now() + wait >= deadline) break;

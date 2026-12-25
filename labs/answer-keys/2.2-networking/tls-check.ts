@@ -3,12 +3,7 @@ import { X509Certificate } from 'node:crypto';
 import { isIP } from 'node:net';
 
 export type ChainProblem =
-  | 'broken-chain'
-  | 'untrusted-root'
-  | 'issuer-not-ca'
-  | 'not-yet-valid'
-  | 'expired'
-  | 'hostname-mismatch';
+  'broken-chain' | 'untrusted-root' | 'issuer-not-ca' | 'not-yet-valid' | 'expired' | 'hostname-mismatch';
 
 export interface ChainCheckInput {
   readonly chain: readonly string[];
@@ -42,7 +37,8 @@ export function checkChain(input: ChainCheckInput): ChainCheckResult {
   for (let i = 0; i + 1 < chain.length; i += 1) {
     const child = chain[i];
     const issuer = chain[i + 1];
-    if (child !== undefined && issuer !== undefined && !issuedBy(child, issuer)) return fail('broken-chain', child);
+    if (child !== undefined && issuer !== undefined && !issuedBy(child, issuer))
+      return fail('broken-chain', child);
   }
 
   // 2. The top of the presented chain must be, or be issued by, a trusted root. Trust is about

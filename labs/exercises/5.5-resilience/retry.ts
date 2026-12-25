@@ -81,7 +81,11 @@ export function createRetryBudget(clock: Clock, options: RetryBudgetOptions): Re
   return todo('5.5', 'createRetryBudget', clock, options);
 }
 
-export function retry<T>(deps: RetryDeps, fn: (attempt: number) => Promise<T>, options: RetryOptions): Promise<T> {
+export function retry<T>(
+  deps: RetryDeps,
+  fn: (attempt: number) => Promise<T>,
+  options: RetryOptions,
+): Promise<T> {
   return todo('5.5', 'retry', deps, fn, options);
 }
 

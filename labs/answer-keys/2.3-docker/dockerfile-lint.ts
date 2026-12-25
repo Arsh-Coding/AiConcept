@@ -79,17 +79,25 @@ export function lintDockerfile(text: string): Finding[] {
   const defaults = globalDefaults(parsed.globalArgs);
 
   for (const arg of parsed.globalArgs) {
-    if (definedNames(arg).some((name) => SECRET_NAME.test(name))) report('secret-in-build-arg', arg.line, 'error');
+    if (definedNames(arg).some((name) => SECRET_NAME.test(name)))
+      report('secret-in-build-arg', arg.line, 'error');
   }
 
   for (const stage of parsed.stages) {
     // base-not-pinned: earlier stages and scratch aren't images to pin. A variable without a
     // default could be anything at build time, so there's nothing to judge.
     const variables = [...stage.base.matchAll(VARIABLE)].map((match) => match[1] ?? match[2] ?? '');
-    if (!stageNames.has(stage.base.toLowerCase()) && stage.base !== 'scratch' && variables.every((name) => defaults.has(name))) {
-      const image = stage.base.replace(VARIABLE, (_match, braced: string | undefined, bare: string | undefined) => {
-        return defaults.get(braced ?? bare ?? '') ?? '';
-      });
+    if (
+      !stageNames.has(stage.base.toLowerCase()) &&
+      stage.base !== 'scratch' &&
+      variables.every((name) => defaults.has(name))
+    ) {
+      const image = stage.base.replace(
+        VARIABLE,
+        (_match, braced: string | undefined, bare: string | undefined) => {
+          return defaults.get(braced ?? bare ?? '') ?? '';
+        },
+      );
       const severity = pinning(image);
       if (severity !== undefined) report('base-not-pinned', stage.from.line, severity);
     }
@@ -99,7 +107,8 @@ export function lintDockerfile(text: string): Finding[] {
     for (const instruction of stage.instructions) {
       const { keyword, args, line } = instruction;
       if ((keyword === 'COPY' || keyword === 'ADD') && !hasFlag(instruction, 'from')) {
-        if (sources(instruction).some((source) => source === '.' || source === './')) wholeContextCopy ??= instruction;
+        if (sources(instruction).some((source) => source === '.' || source === './'))
+          wholeContextCopy ??= instruction;
       }
       if (keyword === 'RUN' && NPM_INSTALL.test(args) && wholeContextCopy !== undefined) {
         // Any change to any file invalidates this copy, so npm reinstalls on every commit.
@@ -107,13 +116,17 @@ export function lintDockerfile(text: string): Finding[] {
         wholeContextCopy = undefined;
       }
       if (keyword === 'RUN' && NPM_INSTALL_NOT_CI.test(args)) report('npm-install-not-ci', line, 'warning');
-      if ((keyword === 'ARG' || keyword === 'ENV') && definedNames(instruction).some((name) => SECRET_NAME.test(name))) {
+      if (
+        (keyword === 'ARG' || keyword === 'ENV') &&
+        definedNames(instruction).some((name) => SECRET_NAME.test(name))
+      ) {
         // Build args and ENV values end up in the image config and history, readable by anyone
         // who can pull the image. Secrets belong in RUN --mount=type=secret.
         report('secret-in-build-arg', line, 'error');
       }
       if (keyword === 'ADD' && !hasFlag(instruction, 'checksum')) {
-        if (sources(instruction).some((source) => /^https?:\/\//.test(source))) report('add-remote-url', line, 'warning');
+        if (sources(instruction).some((source) => /^https?:\/\//.test(source)))
+          report('add-remote-url', line, 'warning');
       }
     }
   }
@@ -152,7 +165,10 @@ function lintFinalStage(
 /** The user a stage inherits from the earlier stage it starts FROM, or undefined (root). */
 function inheritedUser(stage: Stage, stages: readonly Stage[]): string | undefined {
   const parent = stages.find(
-    (candidate) => candidate.index < stage.index && candidate.name !== undefined && candidate.name === stage.base.toLowerCase(),
+    (candidate) =>
+      candidate.index < stage.index &&
+      candidate.name !== undefined &&
+      candidate.name === stage.base.toLowerCase(),
   );
   if (parent === undefined) return undefined;
   const lastUser = parent.instructions.filter((instruction) => instruction.keyword === 'USER').at(-1);

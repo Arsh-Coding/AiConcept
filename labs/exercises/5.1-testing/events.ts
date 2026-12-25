@@ -60,14 +60,26 @@ export const orderPlacedV1: EventContract = {
   examples: [
     {
       customerId: '3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f',
-      items: [{ productId: '7d8e9f00-1a2b-4c3d-8e4f-5a6b7c8d9e0f', sku: 'TEE-M', quantity: 2, unitPriceMinor: 1999 }],
+      items: [
+        {
+          productId: '7d8e9f00-1a2b-4c3d-8e4f-5a6b7c8d9e0f',
+          sku: 'TEE-M',
+          quantity: 2,
+          unitPriceMinor: 1999,
+        },
+      ],
       totalMinor: 3998,
       currency: 'USD',
     },
     {
       customerId: '3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f',
       items: [
-        { productId: '7d8e9f00-1a2b-4c3d-8e4f-5a6b7c8d9e0f', sku: 'TEE-M', quantity: 1, unitPriceMinor: 1999 },
+        {
+          productId: '7d8e9f00-1a2b-4c3d-8e4f-5a6b7c8d9e0f',
+          sku: 'TEE-M',
+          quantity: 1,
+          unitPriceMinor: 1999,
+        },
         { productId: '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d', sku: 'MUG-01', quantity: 3, unitPriceMinor: 0 },
       ],
       totalMinor: 1999,
@@ -135,4 +147,9 @@ export const paymentFailedV1: EventContract = {
   ],
 };
 
-export const SHOP_CONTRACTS: readonly EventContract[] = [orderPlacedV1, orderConfirmedV1, orderCancelledV1, paymentFailedV1];
+export const SHOP_CONTRACTS: readonly EventContract[] = [
+  orderPlacedV1,
+  orderConfirmedV1,
+  orderCancelledV1,
+  paymentFailedV1,
+];

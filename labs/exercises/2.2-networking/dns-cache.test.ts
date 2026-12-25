@@ -1,9 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import {
-  createDnsCache,
-  type DnsCacheOptions,
-  type ResolverAnswer,
-} from '#impl/2.2-networking/dns-cache.ts';
+import { createDnsCache, type DnsCacheOptions, type ResolverAnswer } from '#impl/2.2-networking/dns-cache.ts';
 
 let now = 0;
 

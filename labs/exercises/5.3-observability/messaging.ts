@@ -100,7 +100,10 @@ export function destinationName(exchange: string, routingKey: string, queue?: st
   return todo('5.3', 'destinationName', exchange, routingKey, queue);
 }
 
-export function createTracedPublisher(tracer: Tracer, send: Send): (message: OutgoingMessage) => Promise<void> {
+export function createTracedPublisher(
+  tracer: Tracer,
+  send: Send,
+): (message: OutgoingMessage) => Promise<void> {
   return todo('5.3', 'createTracedPublisher', tracer, send);
 }
 

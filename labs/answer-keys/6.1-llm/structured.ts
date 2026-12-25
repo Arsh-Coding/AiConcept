@@ -1,6 +1,10 @@
 /** Reference solution for lab 6.1, exercise 3. */
 import { z } from 'zod';
-import { StructuredOutputError, type ChatMessage, type JsonSchemaFormat } from '../../exercises/6.1-llm/llm.ts';
+import {
+  StructuredOutputError,
+  type ChatMessage,
+  type JsonSchemaFormat,
+} from '../../exercises/6.1-llm/llm.ts';
 
 export interface StructuredRequest {
   readonly messages: readonly ChatMessage[];
@@ -19,8 +23,7 @@ export interface StructuredResult<T> {
 }
 
 export type ParseResult<T> =
-  | { readonly ok: true; readonly value: T }
-  | { readonly ok: false; readonly errors: readonly string[] };
+  { readonly ok: true; readonly value: T } | { readonly ok: false; readonly errors: readonly string[] };
 
 const FENCED_BLOCK = /```[^\n]*\n([\s\S]*?)```/;
 

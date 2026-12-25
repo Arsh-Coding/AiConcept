@@ -29,17 +29,20 @@ export interface RetryOptions {
 
 export function createRetryBudget(clock: Clock, options: RetryBudgetOptions): RetryBudget {
   const { percent, minRetries, windowMs } = options;
-  if (!(percent >= 0 && percent <= 100)) throw new RangeError(`percent must be from 0 to 100, got ${percent}`);
+  if (!(percent >= 0 && percent <= 100))
+    throw new RangeError(`percent must be from 0 to 100, got ${percent}`);
   if (!Number.isInteger(minRetries) || minRetries < 0) {
     throw new RangeError(`minRetries must be an integer >= 0, got ${minRetries}`);
   }
-  if (!Number.isFinite(windowMs) || windowMs <= 0) throw new RangeError(`windowMs must be > 0, got ${windowMs}`);
+  if (!Number.isFinite(windowMs) || windowMs <= 0)
+    throw new RangeError(`windowMs must be > 0, got ${windowMs}`);
 
   // Timestamps in the order they happened, so expired ones are always at the front.
   const requests: number[] = [];
   const retries: number[] = [];
   const expire = (times: number[], now: number) => {
-    for (let first = times[0]; first !== undefined && now - first >= windowMs; first = times[0]) times.shift();
+    for (let first = times[0]; first !== undefined && now - first >= windowMs; first = times[0])
+      times.shift();
   };
 
   return {
@@ -66,12 +69,21 @@ function validate(options: RetryOptions): void {
   if (!Number.isInteger(maxAttempts) || maxAttempts < 1) {
     throw new RangeError(`maxAttempts must be an integer >= 1, got ${maxAttempts}`);
   }
-  if (!Number.isFinite(baseDelayMs) || !Number.isFinite(maxDelayMs) || baseDelayMs < 0 || maxDelayMs < baseDelayMs) {
+  if (
+    !Number.isFinite(baseDelayMs) ||
+    !Number.isFinite(maxDelayMs) ||
+    baseDelayMs < 0 ||
+    maxDelayMs < baseDelayMs
+  ) {
     throw new RangeError(`Need 0 <= baseDelayMs <= maxDelayMs, got ${baseDelayMs} and ${maxDelayMs}`);
   }
 }
 
-export async function retry<T>(deps: RetryDeps, fn: (attempt: number) => Promise<T>, options: RetryOptions): Promise<T> {
+export async function retry<T>(
+  deps: RetryDeps,
+  fn: (attempt: number) => Promise<T>,
+  options: RetryOptions,
+): Promise<T> {
   validate(options);
   const { signal, budget } = options;
   budget?.recordRequest();
@@ -95,7 +107,8 @@ export async function retry<T>(deps: RetryDeps, fn: (attempt: number) => Promise
   }
 }
 
-const IMF_FIXDATE = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4} \d{2}:\d{2}:\d{2} GMT$/;
+const IMF_FIXDATE =
+  /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4} \d{2}:\d{2}:\d{2} GMT$/;
 
 export function parseRetryAfter(header: string | undefined, nowMs: number): number | undefined {
   if (header === undefined) return undefined;

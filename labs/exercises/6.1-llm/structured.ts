@@ -58,8 +58,7 @@ export interface StructuredResult<T> {
 }
 
 export type ParseResult<T> =
-  | { readonly ok: true; readonly value: T }
-  | { readonly ok: false; readonly errors: readonly string[] };
+  { readonly ok: true; readonly value: T } | { readonly ok: false; readonly errors: readonly string[] };
 
 export function extractJson(text: string): string {
   return todo('6.1', 'extractJson', text);

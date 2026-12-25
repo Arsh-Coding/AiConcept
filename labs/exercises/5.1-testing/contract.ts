@@ -57,7 +57,10 @@ export interface ProducerReport {
   readonly problems: readonly ProducerProblem[];
 }
 
-export function verifyProducer(contracts: readonly EventContract[], messages: readonly unknown[]): ProducerReport {
+export function verifyProducer(
+  contracts: readonly EventContract[],
+  messages: readonly unknown[],
+): ProducerReport {
   return todo('5.1', 'verifyProducer', contracts, messages);
 }
 

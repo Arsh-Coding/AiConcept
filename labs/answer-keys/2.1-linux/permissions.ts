@@ -42,7 +42,8 @@ export function parseMode(symbolic: string): number {
   let text = symbolic;
   if (text.length === 10) {
     // `ls -l` prefixes the file type; it isn't part of the mode.
-    if (!'-dlcbps'.includes(text.charAt(0))) throw new Error(`Invalid file type in ${JSON.stringify(symbolic)}`);
+    if (!'-dlcbps'.includes(text.charAt(0)))
+      throw new Error(`Invalid file type in ${JSON.stringify(symbolic)}`);
     text = text.slice(1);
   }
   if (text.length !== 9) throw new Error(`Expected 9 or 10 characters, got ${JSON.stringify(symbolic)}`);
@@ -89,8 +90,7 @@ export function canAccess(user: User, node: FsNode, access: Access): boolean {
     return (node.mode & ANY_EXECUTE) !== 0;
   }
   // Exactly one class applies, and only its bits count.
-  const shift =
-    user.uid === node.uid ? 6 : user.gid === node.gid || user.groups.includes(node.gid) ? 3 : 0;
+  const shift = user.uid === node.uid ? 6 : user.gid === node.gid || user.groups.includes(node.gid) ? 3 : 0;
   return ((node.mode >> shift) & BIT[access]) !== 0;
 }
 
@@ -106,13 +106,16 @@ export function checkPath(user: User, tree: FsTree, path: string, access: Access
     // Looking up a name inside a directory needs search (execute) permission on it, which is
     // checked before the name is resolved: a missing file behind a locked directory is EACCES.
     if (node.type !== 'directory') return { ok: false, error: 'ENOTDIR', path: current };
-    if (!canAccess(user, node, 'execute')) return { ok: false, error: 'EACCES', path: current, missing: 'execute' };
+    if (!canAccess(user, node, 'execute'))
+      return { ok: false, error: 'EACCES', path: current, missing: 'execute' };
     current = current === '/' ? `/${component}` : `${current}/${component}`;
     node = tree.get(current);
     if (node === undefined) return { ok: false, error: 'ENOENT', path: current };
   }
 
-  return canAccess(user, node, access) ? { ok: true } : { ok: false, error: 'EACCES', path: current, missing: access };
+  return canAccess(user, node, access)
+    ? { ok: true }
+    : { ok: false, error: 'EACCES', path: current, missing: access };
 }
 
 export function canDelete(user: User, dir: FsNode, entry: FsNode): boolean {

@@ -8,7 +8,8 @@ const DIGEST = `sha256:${'0123456789abcdef'.repeat(4)}`;
 const PINNED = `node:24-bookworm-slim@${DIGEST}`;
 
 /** Findings of one rule only, so each test is about one rule. */
-const only = (rule: RuleId, text: string): Finding[] => lintDockerfile(text).filter((finding) => finding.rule === rule);
+const only = (rule: RuleId, text: string): Finding[] =>
+  lintDockerfile(text).filter((finding) => finding.rule === rule);
 
 const GOOD = dockerfile(
   '# syntax=docker/dockerfile:1',
@@ -76,13 +77,18 @@ describe('2. lintDockerfile: base-not-pinned', () => {
   });
 
   it('skips FROM lines that name an earlier stage', () => {
-    expect(only('base-not-pinned', dockerfile(`FROM ${PINNED} AS base`, 'FROM base AS runtime', 'USER node'))).toEqual([]);
+    expect(
+      only('base-not-pinned', dockerfile(`FROM ${PINNED} AS base`, 'FROM base AS runtime', 'USER node')),
+    ).toEqual([]);
   });
 
   it('uses global ARG defaults, and skips variables without one', () => {
-    expect(only('base-not-pinned', dockerfile('ARG NODE_VERSION=24', 'FROM node:${NODE_VERSION}-slim', 'USER node'))).toEqual([
-      { rule: 'base-not-pinned', line: 2, severity: 'info' },
-    ]);
+    expect(
+      only(
+        'base-not-pinned',
+        dockerfile('ARG NODE_VERSION=24', 'FROM node:${NODE_VERSION}-slim', 'USER node'),
+      ),
+    ).toEqual([{ rule: 'base-not-pinned', line: 2, severity: 'info' }]);
     expect(only('base-not-pinned', dockerfile('ARG TAG=latest', 'FROM node:$TAG', 'USER node'))).toEqual([
       { rule: 'base-not-pinned', line: 2, severity: 'warning' },
     ]);
@@ -92,9 +98,12 @@ describe('2. lintDockerfile: base-not-pinned', () => {
 
 describe('2. lintDockerfile: runs-as-root', () => {
   it('reports a final stage without USER on its FROM line', () => {
-    expect(only('runs-as-root', dockerfile(`FROM ${PINNED} AS deps`, 'USER node', `FROM ${PINNED}`, 'CMD ["node", "x.ts"]'))).toEqual([
-      { rule: 'runs-as-root', line: 3, severity: 'error' },
-    ]);
+    expect(
+      only(
+        'runs-as-root',
+        dockerfile(`FROM ${PINNED} AS deps`, 'USER node', `FROM ${PINNED}`, 'CMD ["node", "x.ts"]'),
+      ),
+    ).toEqual([{ rule: 'runs-as-root', line: 3, severity: 'error' }]);
   });
 
   it('accepts a non-root USER, by name or number', () => {
@@ -112,13 +121,18 @@ describe('2. lintDockerfile: runs-as-root', () => {
   });
 
   it('only looks at the final stage', () => {
-    expect(only('runs-as-root', dockerfile(`FROM ${PINNED} AS build`, 'RUN id', `FROM ${PINNED}`, 'USER node'))).toEqual([]);
+    expect(
+      only('runs-as-root', dockerfile(`FROM ${PINNED} AS build`, 'RUN id', `FROM ${PINNED}`, 'USER node')),
+    ).toEqual([]);
   });
 
   it('inherits the user from an earlier stage the final stage starts from', () => {
-    expect(only('runs-as-root', dockerfile(`FROM ${PINNED} AS base`, 'USER node', 'FROM base AS runtime', 'CMD ["node", "x.ts"]'))).toEqual(
-      [],
-    );
+    expect(
+      only(
+        'runs-as-root',
+        dockerfile(`FROM ${PINNED} AS base`, 'USER node', 'FROM base AS runtime', 'CMD ["node", "x.ts"]'),
+      ),
+    ).toEqual([]);
   });
 });
 
@@ -162,7 +176,13 @@ describe('2. lintDockerfile: copy-before-install', () => {
   });
 
   it('only compares instructions of the same stage', () => {
-    const text = dockerfile(`FROM ${PINNED} AS source`, 'COPY . .', `FROM ${PINNED}`, 'RUN npm ci --omit=dev', 'USER node');
+    const text = dockerfile(
+      `FROM ${PINNED} AS source`,
+      'COPY . .',
+      `FROM ${PINNED}`,
+      'RUN npm ci --omit=dev',
+      'USER node',
+    );
     expect(only('copy-before-install', text)).toEqual([]);
   });
 });
@@ -189,7 +209,9 @@ describe('2. lintDockerfile: npm-install-not-ci and dev-deps-in-final', () => {
     [['RUN npm ci', 'ENV NODE_ENV=production'], true],
   ])('dev-deps-in-final: %j', (instructions, reported) => {
     const findings = only('dev-deps-in-final', dockerfile(`FROM ${PINNED}`, ...instructions, 'USER node'));
-    expect(findings.map((finding) => finding.line)).toEqual(reported ? [instructions.indexOf('RUN npm ci') + 2] : []);
+    expect(findings.map((finding) => finding.line)).toEqual(
+      reported ? [instructions.indexOf('RUN npm ci') + 2] : [],
+    );
   });
 
   it('dev-deps-in-final ignores build stages', () => {
@@ -215,7 +237,12 @@ describe('2. lintDockerfile: secret-in-build-arg and add-remote-url', () => {
   });
 
   it('secret-in-build-arg checks global ARGs and reports each instruction once', () => {
-    const text = dockerfile('ARG NPM_TOKEN', `FROM ${PINNED}`, 'ENV AWS_SECRET_ACCESS_KEY=x AWS_SESSION_TOKEN=y', 'USER node');
+    const text = dockerfile(
+      'ARG NPM_TOKEN',
+      `FROM ${PINNED}`,
+      'ENV AWS_SECRET_ACCESS_KEY=x AWS_SESSION_TOKEN=y',
+      'USER node',
+    );
     expect(only('secret-in-build-arg', text)).toEqual([
       { rule: 'secret-in-build-arg', line: 1, severity: 'error' },
       { rule: 'secret-in-build-arg', line: 3, severity: 'error' },

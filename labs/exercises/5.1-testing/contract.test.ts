@@ -43,13 +43,22 @@ function deepFreeze<T>(value: T): T {
 
 describe('3. verifyProducer', () => {
   it('accepts valid messages for every contract', () => {
-    const messages = SHOP_CONTRACTS.flatMap((contract) => contract.examples.map((data) => envelope(contract, data)));
-    expect(verifyProducer(SHOP_CONTRACTS, messages)).toEqual({ ok: true, checked: messages.length, problems: [] });
+    const messages = SHOP_CONTRACTS.flatMap((contract) =>
+      contract.examples.map((data) => envelope(contract, data)),
+    );
+    expect(verifyProducer(SHOP_CONTRACTS, messages)).toEqual({
+      ok: true,
+      checked: messages.length,
+      problems: [],
+    });
   });
 
   it('reports a bad data field with its path from the message root', () => {
     const bad = envelope(orderConfirmedV1, { ...firstExample(orderConfirmedV1), totalMinor: 39.98 });
-    const report = verifyProducer(SHOP_CONTRACTS, [envelope(orderConfirmedV1, firstExample(orderConfirmedV1)), bad]);
+    const report = verifyProducer(SHOP_CONTRACTS, [
+      envelope(orderConfirmedV1, firstExample(orderConfirmedV1)),
+      bad,
+    ]);
     expect(report.ok).toBe(false);
     expect(report.problems).toEqual([
       {
@@ -64,9 +73,14 @@ describe('3. verifyProducer', () => {
 
   it('joins nested paths with dots, array indexes included', () => {
     const data = firstExample(orderPlacedV1);
-    const items = [{ productId: '7d8e9f00-1a2b-4c3d-8e4f-5a6b7c8d9e0f', sku: 'tee-m', quantity: 0, unitPriceMinor: 1999 }];
+    const items = [
+      { productId: '7d8e9f00-1a2b-4c3d-8e4f-5a6b7c8d9e0f', sku: 'tee-m', quantity: 0, unitPriceMinor: 1999 },
+    ];
     const report = verifyProducer(SHOP_CONTRACTS, [envelope(orderPlacedV1, { ...data, items })]);
-    expect(report.problems.map((problem) => problem.path)).toEqual(['data.items.0.sku', 'data.items.0.quantity']);
+    expect(report.problems.map((problem) => problem.path)).toEqual([
+      'data.items.0.sku',
+      'data.items.0.quantity',
+    ]);
   });
 
   it('reports envelope problems first, then data problems, without stopping at the first', () => {
@@ -106,7 +120,10 @@ describe('3. verifyProducer', () => {
   it('checks every message in order', () => {
     const good = envelope(orderConfirmedV1, firstExample(orderConfirmedV1));
     const badEmail = envelope(orderConfirmedV1, { ...firstExample(orderConfirmedV1), customerEmail: 'ada' });
-    const badReason = envelope(orderCancelledV1, { ...firstExample(orderCancelledV1), cancellationReason: 'bored' });
+    const badReason = envelope(orderCancelledV1, {
+      ...firstExample(orderCancelledV1),
+      cancellationReason: 'bored',
+    });
     const report = verifyProducer(SHOP_CONTRACTS, [good, badEmail, good, badReason]);
     expect(report.checked).toBe(4);
     expect(report.problems.map(({ index, path }) => [index, path])).toEqual([
@@ -134,7 +151,10 @@ const strictReader = z.strictObject({
 const orderConfirmedWithGift: EventContract = {
   ...orderConfirmedV1,
   data: (orderConfirmedV1.data as z.ZodObject).extend({ giftMessage: z.string().max(200).optional() }),
-  examples: [...orderConfirmedV1.examples, { ...firstExample(orderConfirmedV1), giftMessage: 'Happy birthday!' }],
+  examples: [
+    ...orderConfirmedV1.examples,
+    { ...firstExample(orderConfirmedV1), giftMessage: 'Happy birthday!' },
+  ],
 };
 
 describe('3. verifyConsumer', () => {
@@ -142,7 +162,10 @@ describe('3. verifyConsumer', () => {
     const handle = vi.fn((data: unknown) => {
       tolerantReader.parse(data);
     });
-    await expect(verifyConsumer(orderCancelledV1, () => undefined)).resolves.toEqual({ ok: true, failures: [] });
+    await expect(verifyConsumer(orderCancelledV1, () => undefined)).resolves.toEqual({
+      ok: true,
+      failures: [],
+    });
     await expect(verifyConsumer(orderConfirmedWithGift, handle)).resolves.toEqual({ ok: true, failures: [] });
     expect(handle).toHaveBeenCalledTimes(4);
   });
@@ -153,7 +176,11 @@ describe('3. verifyConsumer', () => {
     });
     expect(report.ok).toBe(false);
     expect(report.failures).toEqual([
-      { example: 0, variant: 'with-unknown-fields', error: expect.stringContaining(UNKNOWN_FIELD) as unknown },
+      {
+        example: 0,
+        variant: 'with-unknown-fields',
+        error: expect.stringContaining(UNKNOWN_FIELD) as unknown,
+      },
     ]);
   });
 
@@ -208,7 +235,10 @@ describe('3. verifyConsumer', () => {
 
   it('gives every call its own copy, so a handler that mutates its input changes nothing', async () => {
     // Only the examples are frozen: writing to them throws, so a handler given the originals fails.
-    const frozen: EventContract = { ...orderPlacedV1, examples: deepFreeze(structuredClone(orderPlacedV1.examples)) };
+    const frozen: EventContract = {
+      ...orderPlacedV1,
+      examples: deepFreeze(structuredClone(orderPlacedV1.examples)),
+    };
     const before = structuredClone(frozen.examples);
     const report = await verifyConsumer(frozen, (data) => {
       const record = data as { items: { quantity: number }[]; totalMinor?: number };
@@ -253,7 +283,10 @@ describe('3. checkCompatibility', () => {
   });
 
   it('accepts an added optional field in both directions', () => {
-    expect(checkCompatibility(orderConfirmedV1, orderConfirmedWithGift)).toEqual({ compatible: true, breaks: [] });
+    expect(checkCompatibility(orderConfirmedV1, orderConfirmedWithGift)).toEqual({
+      compatible: true,
+      breaks: [],
+    });
   });
 
   it('reports a new required field as a backward break', () => {
@@ -262,7 +295,9 @@ describe('3. checkCompatibility', () => {
     ]);
     expect(checkCompatibility(orderConfirmedV1, next)).toEqual({
       compatible: false,
-      breaks: [{ direction: 'backward', example: 0, path: 'loyaltyPoints', message: expect.any(String) as unknown }],
+      breaks: [
+        { direction: 'backward', example: 0, path: 'loyaltyPoints', message: expect.any(String) as unknown },
+      ],
     });
   });
 
@@ -279,7 +314,9 @@ describe('3. checkCompatibility', () => {
     const next = variant(orderConfirmedV1, z.object({ ...confirmedFields, totalMinor: z.string() }), [
       { ...firstExample(orderConfirmedV1), totalMinor: '39.98' },
     ]);
-    expect(checkCompatibility(orderConfirmedV1, next).breaks.map(({ direction, path }) => [direction, path])).toEqual([
+    expect(
+      checkCompatibility(orderConfirmedV1, next).breaks.map(({ direction, path }) => [direction, path]),
+    ).toEqual([
       ['backward', 'totalMinor'],
       ['forward', 'totalMinor'],
     ]);
@@ -291,17 +328,20 @@ describe('3. checkCompatibility', () => {
     const next = variant(orderConfirmedV1, z.object({ ...rest, amountMinor: z.int() }), [
       { ...example, amountMinor: totalMinor },
     ]);
-    expect(checkCompatibility(orderConfirmedV1, next).breaks.map(({ direction, path }) => [direction, path])).toEqual([
+    expect(
+      checkCompatibility(orderConfirmedV1, next).breaks.map(({ direction, path }) => [direction, path]),
+    ).toEqual([
       ['backward', 'amountMinor'],
       ['forward', 'totalMinor'],
     ]);
   });
 
   it('reports a widened enum as a forward break, only for the example that uses the new value', () => {
-    const next = variant(orderConfirmedV1, z.object({ ...confirmedFields, currency: z.enum(['USD', 'EUR']) }), [
-      firstExample(orderConfirmedV1),
-      { ...firstExample(orderConfirmedV1), currency: 'EUR' },
-    ]);
+    const next = variant(
+      orderConfirmedV1,
+      z.object({ ...confirmedFields, currency: z.enum(['USD', 'EUR']) }),
+      [firstExample(orderConfirmedV1), { ...firstExample(orderConfirmedV1), currency: 'EUR' }],
+    );
     expect(checkCompatibility(orderConfirmedV1, next).breaks).toEqual([
       { direction: 'forward', example: 1, path: 'currency', message: expect.any(String) as unknown },
     ]);
@@ -315,15 +355,29 @@ describe('3. checkCompatibility', () => {
       [orderCancelledV1.examples[0]],
     );
     expect(checkCompatibility(orderCancelledV1, next).breaks).toEqual([
-      { direction: 'backward', example: 1, path: 'cancellationReason', message: expect.any(String) as unknown },
+      {
+        direction: 'backward',
+        example: 1,
+        path: 'cancellationReason',
+        message: expect.any(String) as unknown,
+      },
     ]);
   });
 
   it('shows that a strict old reader breaks forward on any added field, at the root', () => {
     const strictOld = variant(orderConfirmedV1, strictReader, orderConfirmedV1.examples);
-    const next = variant(orderConfirmedWithGift, orderConfirmedWithGift.data, orderConfirmedWithGift.examples);
+    const next = variant(
+      orderConfirmedWithGift,
+      orderConfirmedWithGift.data,
+      orderConfirmedWithGift.examples,
+    );
     expect(checkCompatibility(strictOld, next).breaks).toEqual([
-      { direction: 'forward', example: 1, path: '', message: expect.stringContaining('giftMessage') as unknown },
+      {
+        direction: 'forward',
+        example: 1,
+        path: '',
+        message: expect.stringContaining('giftMessage') as unknown,
+      },
     ]);
   });
 

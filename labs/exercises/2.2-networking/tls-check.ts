@@ -38,12 +38,7 @@
 import { todo } from '../../todo.ts';
 
 export type ChainProblem =
-  | 'broken-chain'
-  | 'untrusted-root'
-  | 'issuer-not-ca'
-  | 'not-yet-valid'
-  | 'expired'
-  | 'hostname-mismatch';
+  'broken-chain' | 'untrusted-root' | 'issuer-not-ca' | 'not-yet-valid' | 'expired' | 'hostname-mismatch';
 
 export interface ChainCheckInput {
   /** PEM certificates in the order the server sent them: the leaf first, then intermediates (the root is optional). */

@@ -72,7 +72,8 @@ function readInstructions(text: string): Instruction[] {
     const match = /^(\S+)\s*([\s\S]*)$/.exec(joined);
     const word = match?.[1] ?? '';
     const keyword = word.toUpperCase();
-    if (!KEYWORDS.has(keyword)) throw new Error(`Unknown instruction ${JSON.stringify(word)} on line ${startLine}`);
+    if (!KEYWORDS.has(keyword))
+      throw new Error(`Unknown instruction ${JSON.stringify(word)} on line ${startLine}`);
     instructions.push({ line: startLine, keyword, args: (match?.[2] ?? '').trim() });
   }
   return instructions;

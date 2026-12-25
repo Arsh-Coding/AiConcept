@@ -70,9 +70,12 @@ describe('1. isPublicAddress', () => {
     expect(isPublicAddress(address)).toBe(false);
   });
 
-  it.each([PUBLIC_V6, '2a00:1450:4001:82a::200e', '2600::1'])('allows the public IPv6 address %s', (address) => {
-    expect(isPublicAddress(address)).toBe(true);
-  });
+  it.each([PUBLIC_V6, '2a00:1450:4001:82a::200e', '2600::1'])(
+    'allows the public IPv6 address %s',
+    (address) => {
+      expect(isPublicAddress(address)).toBe(true);
+    },
+  );
 
   it.each([
     '::',
@@ -136,16 +139,23 @@ describe('1. checkOutboundUrl', () => {
       reason: 'scheme-not-allowed',
     });
     await expect(
-      checkOutboundUrl('http://images.example.com/a.png', dns(), { schemes: ['http:', 'https:'], ports: [80, 443] }),
+      checkOutboundUrl('http://images.example.com/a.png', dns(), {
+        schemes: ['http:', 'https:'],
+        ports: [80, 443],
+      }),
     ).resolves.toMatchObject({ ok: true, address: PUBLIC_V4 });
   });
 
-  it.each(['not a url', '//evil.example/x', 'images.example.com/a.png', 'http://[fe80::1%25eth0]/', 'https://999.1.1.1/', 'https://1.2.3.4.5/'])(
-    'rejects %j as invalid',
-    async (input) => {
-      await expect(checkOutboundUrl(input, dns())).resolves.toEqual({ ok: false, reason: 'invalid-url' });
-    },
-  );
+  it.each([
+    'not a url',
+    '//evil.example/x',
+    'images.example.com/a.png',
+    'http://[fe80::1%25eth0]/',
+    'https://999.1.1.1/',
+    'https://1.2.3.4.5/',
+  ])('rejects %j as invalid', async (input) => {
+    await expect(checkOutboundUrl(input, dns())).resolves.toEqual({ ok: false, reason: 'invalid-url' });
+  });
 
   it('rejects URLs longer than 2,048 characters', async () => {
     const long = `https://images.example.com/${'a'.repeat(2048)}`;
@@ -161,25 +171,32 @@ describe('1. checkOutboundUrl', () => {
     'javascript:alert(1)',
     'ws://images.example.com/',
   ])('rejects the scheme of %s', async (input) => {
-    await expect(checkOutboundUrl(input, dns(), { schemes: ['http:', 'https:'], ports: [80, 443] })).resolves.toEqual({
+    await expect(
+      checkOutboundUrl(input, dns(), { schemes: ['http:', 'https:'], ports: [80, 443] }),
+    ).resolves.toEqual({
       ok: false,
       reason: 'scheme-not-allowed',
     });
   });
 
-  it.each(['https://images.example.com@169.254.169.254/latest/meta-data/', 'https://user:secret@images.example.com/a.png', 'https://:secret@images.example.com/'])(
-    'rejects credentials in %s',
-    async (input) => {
-      await expect(checkOutboundUrl(input, dns())).resolves.toEqual({ ok: false, reason: 'credentials-not-allowed' });
-    },
-  );
+  it.each([
+    'https://images.example.com@169.254.169.254/latest/meta-data/',
+    'https://user:secret@images.example.com/a.png',
+    'https://:secret@images.example.com/',
+  ])('rejects credentials in %s', async (input) => {
+    await expect(checkOutboundUrl(input, dns())).resolves.toEqual({
+      ok: false,
+      reason: 'credentials-not-allowed',
+    });
+  });
 
-  it.each(['https://images.example.com:8443/', 'https://images.example.com:6379/', 'https://images.example.com:80/'])(
-    'rejects the port in %s',
-    async (input) => {
-      await expect(checkOutboundUrl(input, dns())).resolves.toEqual({ ok: false, reason: 'port-not-allowed' });
-    },
-  );
+  it.each([
+    'https://images.example.com:8443/',
+    'https://images.example.com:6379/',
+    'https://images.example.com:80/',
+  ])('rejects the port in %s', async (input) => {
+    await expect(checkOutboundUrl(input, dns())).resolves.toEqual({ ok: false, reason: 'port-not-allowed' });
+  });
 
   it.each([
     'https://127.0.0.1/',
@@ -211,7 +228,10 @@ describe('1. checkOutboundUrl', () => {
     'https://[2001:db8::1]/',
   ])('blocks the IP literal in %s without asking DNS', async (input) => {
     const resolver = dns();
-    await expect(checkOutboundUrl(input, resolver)).resolves.toEqual({ ok: false, reason: 'blocked-address' });
+    await expect(checkOutboundUrl(input, resolver)).resolves.toEqual({
+      ok: false,
+      reason: 'blocked-address',
+    });
     expect(resolver.calls).toEqual([]);
   });
 
